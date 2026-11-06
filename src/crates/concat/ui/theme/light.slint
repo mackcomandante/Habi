@@ -45,6 +45,16 @@
 // The greys carry a trace of blue as they darken, the way `page` does in the
 // dark palette. It is what keeps a large field of light grey from going warm
 // and reading as paper.
+//
+// ── Habi ─────────────────────────────────────────────────────────────────────
+//
+// Habi's look, after Airtable's: white and near-white panes on a cool grey
+// ground, near-black ink (#181d26) as the one action colour - every
+// selection and activated tool, white ink on it - hairlines at #dddddd, and
+// the dark coral (#aa2d00) spent on the playhead, the one thing in the
+// window that has to be found at a glance. The ladder keeps every
+// relationship written above; only the values moved. Habi opens in this
+// palette (lib.rs), and the ink takes the lime's slot, the default.
 import { Accent } from "accent.slint";
 
 export global Light {
@@ -55,39 +65,39 @@ export global Light {
     // panes are the lit thing, the ground is not, and the step between them is
     // the gutter. `raised` is the only pure white in the window and is spent
     // where something genuinely floats — a menu, a tooltip, a dialog sheet.
-    out property <color> panel: #f7f7f8;
+    out property <color> panel: #f8fafc;
     out property <color> raised: #ffffff;
-    out property <color> well: #dfdfe4;
-    out property <color> field: #f0f0f2;
-    out property <color> field-hover: #e8e8ec;
-    out property <color> field-active: #d6d6dd;
+    out property <color> well: #e6e8ec;
+    out property <color> field: #f1f3f6;
+    out property <color> field-hover: #e8ebef;
+    out property <color> field-active: #dcdfe4;
 
     // the launch screen's own ladder — see the dark palette for why it
     // exists. Deeper here too, which on this side of the switch means a
     // greyer page and panes that stop short of white: the launcher is the
     // one screen with no picture on it, and it is allowed to be the quiet
     // room the rest of the app is not.
-    out property <color> launch-page: #c4c4cd;
-    out property <color> launch-panel: #ededf1;
-    out property <color> launch-well: #d6d6dd;
-    out property <color> launch-raised: #f7f7f8;
-    out property <color> launch-field: #e2e2e8;
-    out property <color> launch-field-active: #cdcdd6;
+    out property <color> launch-page: #ffffff;
+    out property <color> launch-panel: #f8fafc;
+    out property <color> launch-well: #eef0f3;
+    out property <color> launch-raised: #ffffff;
+    out property <color> launch-field: #e0e2e6;
+    out property <color> launch-field-active: #d2d5db;
 
     // hairlines — black-alpha, the mirror of the dark palette's white-alpha,
     // so they hold on panel, well, and ground alike. A shade heavier than a
     // straight inversion: dark hairlines on light surfaces are read at lower
     // contrast than light ones on dark, and 10% black all but disappears.
-    out property <color> line: #0000001f;         // rgb(0 0 0 / 0.12)
-    out property <color> line-strong: #00000038;  // rgb(0 0 0 / 0.22)
+    out property <color> line: #181d2621;         // the ink at 13%, #dddddd on white
+    out property <color> line-strong: #181d2645;  // the ink at 27%
 
     // text — the three steps of the dark palette's ramp, matched on contrast
     // against `panel` rather than by inverting the channels.
-    out property <color> fg: #16161a;
-    out property <color> fg-muted: #56565e;
-    out property <color> fg-dim: #86868c;
+    out property <color> fg: #181d26;
+    out property <color> fg-muted: #41454d;
+    out property <color> fg-dim: #6b7079;
     // Away from a light ground is down, not up; see the dark palette.
-    out property <color> fg-hot: #000000;
+    out property <color> fg-hot: #0d1218;
 
     // accents
     //
@@ -108,14 +118,14 @@ export global Light {
     //
     // The same order as `dark.slint` and as `accent-names` in theme.slint.
     out property <[Accent]> accents: [
-        { accent: #4d7c0f, hover: #3f680b, soft: #4d7c0f2e, on: #ffffff },   // lime
+        { accent: #181d26, hover: #0d1218, soft: #181d261f, on: #ffffff },   // Habi ink, in the lime slot
         { accent: #1f66d1, hover: #1a55b0, soft: #1f66d12e, on: #ffffff },   // sky
         { accent: #7239e6, hover: #6030c8, soft: #7239e62e, on: #ffffff },   // violet
         { accent: #cf2468, hover: #b01d58, soft: #cf24682e, on: #ffffff },   // rose
         { accent: #b4530a, hover: #98450a, soft: #b4530a2e, on: #ffffff },   // amber
         { accent: #0f7a6e, hover: #0c665c, soft: #0f7a6e2e, on: #ffffff },   // mint
     ];
-    out property <color> green: #248a3d;
+    out property <color> green: #006400;
     out property <color> on-green: #ffffff;
 
     // The Rail's dragger. White rather than the dark palette's near-white,
@@ -163,16 +173,16 @@ export global Light {
     // lane" where the grid only answers "where in time". The ruler is a step
     // under the darker of the two, so the strip carrying the timestamps is the
     // floor of the pane and the banding starts below it.
-    out property <color> lane: #e9e9ed;
-    out property <color> lane-alt: #e2e2e6;
-    out property <color> ruler: #f7f7f8;
+    out property <color> lane: #eef0f3;
+    out property <color> lane-alt: #e8ebef;
+    out property <color> ruler: #f8fafc;
     /// The vertical rules. 13% black, under `line-strong` for the same reason
     /// the dark palette's 14% white is: the grid places a clip, it does not
     /// compete with one.
     out property <color> grid: #00000021;
     // Lime, the palette's second accent, as a colour of its own; see the
     // dark palette. Settings > Appearance can put any colour in its place.
-    out property <color> playhead: #4d7c0f;
+    out property <color> playhead: #aa2d00;
     // Drawn on the audio clip's own light ground, so it is a *darker* wash of
     // the kind's hue — the dark palette's light one would vanish into it.
     out property <color> wave: #16703bb3;          // 0.7 alpha
@@ -243,6 +253,6 @@ export global Light {
     // panel for the gutters to read as gaps rather than as seams, and still a
     // step under the darkest surface inside a pane, so a pane's floor never
     // mistakes itself for the space between panes.
-    out property <color> page: #d2d2d9;
-    out property <color> page-fg-muted: #56565e;
+    out property <color> page: #e0e2e6;
+    out property <color> page-fg-muted: #41454d;
 }

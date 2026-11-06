@@ -104,8 +104,10 @@ export global Theme {
     // Both are Hanken Grotesk, the one face this build bundles (app.slint).
     // The split between the roles stays so that the two can differ again
     // without touching a single element.
-    out property <string> font: "Hanken Grotesk";
-    out property <string> font-technical: "Hanken Grotesk";
+    // Habi sets both in Inter, bundled with the base fonts (fonts.rs): the
+    // open stand-in for Airtable's Haas Grotesk.
+    out property <string> font: "Inter";
+    out property <string> font-technical: "Inter";
     /// The scale. `fs` is the body size everything inherits; the two either
     /// side of it are the dense readout and the panel title. `xl` is for the
     /// few lines that are content rather than chrome — a project's name in a
@@ -134,14 +136,14 @@ export global Theme {
     /// The launch screen's heading, and the wordmark in the title bar. The one
     /// weight above `title`, and the only place the type gets to be loud. Bold
     /// is bundled, so this names it exactly.
-    out property <int> weight-display: 700;
+    out property <int> weight-display: 500;
 
     // ── shape ────────────────────────────────────────────────────────────
     //
     // radii
-    out property <length> r-xs: 3px;
-    out property <length> r-sm: 5px;
-    out property <length> r: 7px;
+    out property <length> r-xs: 2px;
+    out property <length> r-sm: 6px;
+    out property <length> r: 10px;
     out property <length> r-lg: 12px;
     /// The dialog sheet, and nothing smaller. A modal is the largest rounded
     /// thing in the window and wants a corner to match.

@@ -349,7 +349,8 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     }
     studio.reload_packages(false);
     studio.watch_packages();
-    let dark = studio.prefs.dark.unwrap_or(true);
+    // Habi opens light; the dark palette is a choice in Settings.
+    let dark = studio.prefs.dark.unwrap_or(false);
     app.global::<Theme>().set_dark(dark);
     // The accent is remembered by name and the names live on the Theme
     // global, so the index is looked up there rather than kept in Rust too.
