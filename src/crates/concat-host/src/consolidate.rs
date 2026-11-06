@@ -132,6 +132,7 @@ impl Consolidation {
             color_space: self.video.color_space,
             hdr,
             effect_time_offset: start,
+            loudness_target: None,
             clips,
         }
     }

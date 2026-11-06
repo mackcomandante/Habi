@@ -184,6 +184,12 @@ pub struct VoiceoverPrefs {
     pub mute: bool,
     /// The input gain, in decibels.
     pub gain_db: f32,
+    /// Each take lands with Enhance Voice on it: rumble, hiss, sibilance
+    /// and uneven level taken out. On by default.
+    pub clean_up: bool,
+    /// The rest of the soundtrack is ducked under the voiceover lane
+    /// whenever a take lands. On by default.
+    pub duck: bool,
     /// How fast the teleprompter scrolls: 0 slow, 1 steady, 2 fast.
     pub prompt_speed: u8,
 }
@@ -195,6 +201,8 @@ impl Default for VoiceoverPrefs {
             countdown: true,
             mute: true,
             gain_db: 0.0,
+            clean_up: true,
+            duck: true,
             prompt_speed: 1,
         }
     }

@@ -255,6 +255,18 @@ pub struct NewMedia {
     pub color_space: ColorSpace,
 }
 
+/// How far [`Command::DuckUnder`] lowers the rest under the voice when a
+/// request does not say, in dB: the music sits well under the words
+/// without disappearing.
+pub const DUCK_DEPTH_DB: f64 = 12.0;
+
+/// Pauses in the voice shorter than this, in seconds, keep the rest down.
+pub const DUCK_BRIDGE: f64 = 1.5;
+
+fn duck_depth() -> f64 {
+    DUCK_DEPTH_DB
+}
+
 /// Every edit, as the window sends it: a tagged `op` plus camelCase
 /// fields. [`apply`] is the single place each variant's meaning lives; the
 /// notes here state the contract - clamps, tolerances, what gets minted -
@@ -822,6 +834,21 @@ pub enum Command {
         /// The video clip - or its detached sound.
         clip_id: String,
     },
+    /// Lowers every other sound under the voice on one lane - the music,
+    /// the camera's own sound - and brings it back up in the pauses: the
+    /// ducking an editor otherwise rides by hand. Writes volume keys on
+    /// each clip it lowers, so the ride shows and stays editable, and
+    /// replaces whatever volume keys those clips had; a clip nowhere under
+    /// the voice is given its constant level back. Pauses shorter than
+    /// [`DUCK_BRIDGE`] stay down, so the music does not pump between
+    /// sentences. See `audio::duck_keys`.
+    DuckUnder {
+        /// The lane the voice is on.
+        track_id: String,
+        /// How far the rest goes down under the voice, in dB, `0..=40`.
+        #[serde(default = "duck_depth")]
+        depth_db: f64,
+    },
     /// Adds a lane, minting a "t" id: on top of the stack, or with
     /// `bottom` under every other lane. Absent is the top, which is what
     /// the command did before it could do anything else.
@@ -1344,7 +1371,9 @@ pub fn apply(
         | Command::SetClipSpeedCurve { .. }
         | Command::SetClipTransform { .. }
         | Command::FrameClip { .. }) => properties::apply(project, mint, command),
-        command @ (Command::DetachAudio { .. } | Command::ReattachAudio { .. }) => {
+        command @ (Command::DetachAudio { .. }
+        | Command::ReattachAudio { .. }
+        | Command::DuckUnder { .. }) => {
             audio::apply(project, mint, command)
         }
         command @ (Command::AddTrack { .. }

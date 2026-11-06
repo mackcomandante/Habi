@@ -42,6 +42,10 @@ export struct VoiceoverData {
     countdown: bool,
     /// The timeline is silent while a take records.
     mute: bool,
+    /// Each take lands with Enhance Voice on it.
+    clean-up: bool,
+    /// The soundtrack is ducked under the voiceover as each take lands.
+    duck: bool,
     /// The input gain, in decibels.
     gain: float,
     /// Why there is no microphone, or what last went wrong; empty when
@@ -158,6 +162,8 @@ export component VoiceoverPanel inherits Rectangle {
     callback device-changed(index: int);
     callback countdown-changed(on: bool);
     callback mute-changed(on: bool);
+    callback clean-up-changed(on: bool);
+    callback duck-changed(on: bool);
     callback gain-changed(db: float);
     callback prompt-edited(text: string);
     callback prompt-speed-changed(index: int);
@@ -492,6 +498,16 @@ export component VoiceoverPanel inherits Rectangle {
                     label: I18n.t("voiceover.muteTimeline");
                     checked: root.data.mute;
                     toggled(on) => { root.mute-changed(on); }
+                }
+                ChoiceRow {
+                    label: I18n.t("voiceover.cleanUp");
+                    checked: root.data.clean-up;
+                    toggled(on) => { root.clean-up-changed(on); }
+                }
+                ChoiceRow {
+                    label: I18n.t("voiceover.duck");
+                    checked: root.data.duck;
+                    toggled(on) => { root.duck-changed(on); }
                 }
             }
 

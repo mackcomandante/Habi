@@ -66,6 +66,8 @@ export struct ExportData {
     /// sets its rate.
     rate-controlled: bool,
     ten-bit: bool,
+    /// The sound is brought to the platforms' loudness, -14 LUFS.
+    loudness: bool,
     /// The timeline is HDR, so the file can be written HDR or SDR.
     hdr-timeline: bool,
     /// It is being written HDR: ten bits, HEVC or AV1.
@@ -302,6 +304,7 @@ component OutputSection inherits DialogSection {
     callback codec-changed(index: int);
     callback ten-bit-changed(on: bool);
     callback hdr-changed(on: bool);
+    callback loudness-changed(on: bool);
 
     title: I18n.t("export.output");
 
@@ -420,6 +423,20 @@ component OutputSection inherits DialogSection {
                 Switch {
                     checked: root.data.ten-bit;
                     toggled(on) => { root.ten-bit-changed(on); }
+                }
+            }
+        }
+    }
+
+    DialogRow {
+        label: I18n.t("export.loudness");
+        HorizontalLayout {
+            alignment: end;
+            VerticalLayout {
+                alignment: center;
+                Switch {
+                    checked: root.data.loudness;
+                    toggled(on) => { root.loudness-changed(on); }
                 }
             }
         }
@@ -606,6 +623,7 @@ export component ExportDialog inherits Rectangle {
     callback codec-changed(index: int);
     callback ten-bit-changed(on: bool);
     callback hdr-changed(on: bool);
+    callback loudness-changed(on: bool);
     callback bitrate-changed(mbps: float);
     callback begin();
     callback cancel();
@@ -743,6 +761,7 @@ export component ExportDialog inherits Rectangle {
                             codec-changed(index) => { root.codec-changed(index); }
                             ten-bit-changed(on) => { root.ten-bit-changed(on); }
                             hdr-changed(on) => { root.hdr-changed(on); }
+                            loudness-changed(on) => { root.loudness-changed(on); }
                         }
                     }
 
@@ -783,6 +802,7 @@ export component ExportDialog inherits Rectangle {
                                 codec-changed(index) => { root.codec-changed(index); }
                                 ten-bit-changed(on) => { root.ten-bit-changed(on); }
                                 hdr-changed(on) => { root.hdr-changed(on); }
+                                loudness-changed(on) => { root.loudness-changed(on); }
                             }
                         }
                     }
@@ -818,6 +838,7 @@ export component ExportDialog inherits Rectangle {
                                 codec-changed(index) => { root.codec-changed(index); }
                                 ten-bit-changed(on) => { root.ten-bit-changed(on); }
                                 hdr-changed(on) => { root.hdr-changed(on); }
+                                loudness-changed(on) => { root.loudness-changed(on); }
                             }
                         }
 

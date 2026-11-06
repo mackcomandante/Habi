@@ -45,6 +45,9 @@ pub struct ExportSpec {
     /// An HDR timeline written as HDR, its own HLG or PQ, rather than
     /// tone-mapped to SDR. Nothing for an SDR timeline.
     pub hdr: bool,
+    /// The integrated loudness the sound is brought to, in LUFS, or None
+    /// to leave the mix as it is. See `ExportRequest::loudness_target`.
+    pub loudness_target: Option<f64>,
 }
 
 /// One progress report: which frame of how many, in which stage.
@@ -83,6 +86,7 @@ pub fn request(session: &Session, spec: &ExportSpec, titles: Vec<ExportClip>) ->
         color_space: session.video().color_space,
         hdr: spec.hdr,
         effect_time_offset: 0.0,
+        loudness_target: spec.loudness_target,
         canvas: session.video().canvas,
         clips,
     }

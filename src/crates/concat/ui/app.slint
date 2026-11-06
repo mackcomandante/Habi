@@ -366,6 +366,7 @@ export component App inherits Window {
     callback export-rate-changed(index: int);
     callback export-codec-changed(index: int);
     callback export-ten-bit-changed(on: bool);
+    callback export-loudness-changed(on: bool);
     callback export-hdr-changed(on: bool);
     callback export-bitrate-changed(mbps: float);
     callback export-start();
@@ -495,6 +496,8 @@ export component App inherits Window {
     callback voiceover-device-changed(index: int);
     callback voiceover-countdown-changed(on: bool);
     callback voiceover-mute-changed(on: bool);
+    callback voiceover-clean-up-changed(on: bool);
+    callback voiceover-duck-changed(on: bool);
     callback voiceover-gain-changed(db: float);
     callback voiceover-prompt-edited(text: string);
     callback voiceover-prompt-speed-changed(index: int);
@@ -822,6 +825,8 @@ export component App inherits Window {
         device-changed(index) => { root.voiceover-device-changed(index); }
         countdown-changed(on) => { root.voiceover-countdown-changed(on); }
         mute-changed(on) => { root.voiceover-mute-changed(on); }
+        clean-up-changed(on) => { root.voiceover-clean-up-changed(on); }
+        duck-changed(on) => { root.voiceover-duck-changed(on); }
         gain-changed(db) => { root.voiceover-gain-changed(db); }
         prompt-edited(text) => { root.voiceover-prompt-edited(text); }
         prompt-speed-changed(index) => { root.voiceover-prompt-speed-changed(index); }
@@ -980,6 +985,7 @@ export component App inherits Window {
         codec-changed(index) => { root.export-codec-changed(index); }
         ten-bit-changed(on) => { root.export-ten-bit-changed(on); }
         hdr-changed(on) => { root.export-hdr-changed(on); }
+        loudness-changed(on) => { root.export-loudness-changed(on); }
         bitrate-changed(mbps) => { root.export-bitrate-changed(mbps); }
         begin => { root.export-start(); }
         cancel => { root.export-cancel(); }

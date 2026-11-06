@@ -63,6 +63,10 @@ pub enum VoiceoverMsg {
     Device(i32),
     Countdown(bool),
     Mute(bool),
+    /// Enhance Voice on each take as it lands.
+    CleanUp(bool),
+    /// The soundtrack ducked under the voiceover as each take lands.
+    Duck(bool),
     /// The input gain, in decibels.
     Gain(f32),
     /// The teleprompter's script, as typed.
@@ -103,6 +107,8 @@ impl std::fmt::Debug for VoiceoverMsg {
             Self::Device(index) => write!(f, "Device({index})"),
             Self::Countdown(on) => write!(f, "Countdown({on})"),
             Self::Mute(on) => write!(f, "Mute({on})"),
+            Self::CleanUp(on) => write!(f, "CleanUp({on})"),
+            Self::Duck(on) => write!(f, "Duck({on})"),
             Self::Gain(db) => write!(f, "Gain({db})"),
             Self::Prompt(text) => write!(f, "Prompt({} chars)", text.chars().count()),
             Self::PromptSpeed(index) => write!(f, "PromptSpeed({index})"),
@@ -334,6 +340,14 @@ impl VoiceoverPane {
                     studio.host.playback.set_muted(on);
                 }
             }
+            VoiceoverMsg::CleanUp(on) => {
+                studio.prefs.voiceover.clean_up = on;
+                studio.prefs.save(&studio.host.dirs);
+            }
+            VoiceoverMsg::Duck(on) => {
+                studio.prefs.voiceover.duck = on;
+                studio.prefs.save(&studio.host.dirs);
+            }
             VoiceoverMsg::Gain(db) => {
                 let db = db.clamp(GAIN_FLOOR, GAIN_CEILING);
                 studio.prefs.voiceover.gain_db = db;
@@ -369,6 +383,8 @@ impl VoiceoverPane {
             device: self.device as i32,
             countdown: prefs.countdown,
             mute: prefs.mute,
+            clean_up: prefs.clean_up,
+            duck: prefs.duck,
             gain: prefs.gain_db,
             error: self.error.clone().unwrap_or_default().into(),
             can_retake: self.can_retake(studio),
@@ -732,10 +748,47 @@ impl VoiceoverPane {
                 media_id,
                 start: landed.start,
             });
+            self.finish_take(&clip, studio);
             studio.notify(&t("voiceover.added"), false);
         }
     }
 }
+
+impl VoiceoverPane {
+    /// What a take gets as it lands, in one undo step: Enhance Voice on
+    /// the take, and everything else ducked under the voiceover lane - this
+    /// take and every one before it on the lane. Each half as the panel's
+    /// switches say.
+    fn finish_take(&self, clip: &str, studio: &mut Studio) {
+        let prefs = &studio.prefs.voiceover;
+        let mut commands = Vec::new();
+        if prefs.clean_up {
+            commands.push(Command::UpdateClip {
+                clip_id: clip.to_owned(),
+                patch: concat_project::commands::ClipPatch {
+                    filters: Some(vec![concat_project::model::AppliedFilter::new(
+                        ENHANCE_VOICE,
+                    )]),
+                    ..Default::default()
+                },
+            });
+        }
+        if prefs.duck
+            && let Some(lane) = self.lane.as_deref()
+        {
+            commands.push(Command::DuckUnder {
+                track_id: lane.to_owned(),
+                depth_db: concat_project::commands::DUCK_DEPTH_DB,
+            });
+        }
+        if !commands.is_empty() {
+            studio.apply(Command::Batch { commands });
+        }
+    }
+}
+
+/// The voice clean-up each take lands with; see `VoiceoverPrefs::clean_up`.
+const ENHANCE_VOICE: &str = "concat.enhance-voice";
 
 /// Seconds counted in before a take.
 const COUNT_IN: u8 = 3;

@@ -3282,6 +3282,88 @@ mod tests {
         assert_eq!(editor.project().active().clips[0].speed, 0.0625);
     }
 
+    /// Music on one lane and a voice on another: ducking keys the music
+    /// down under the voice and leaves the voice alone; a second duck
+    /// after the voice moved replaces the first ride rather than adding
+    /// to it; and the whole thing is one undo step.
+    #[test]
+    fn ducking_lowers_the_music_under_the_voice_and_replaces_its_old_ride() {
+        use crate::model::KeyProperty;
+        let mut editor = Editor::new();
+        let music = editor
+            .apply(media("/music.wav", 60.0, true))
+            .expect("adds")
+            .created_id
+            .expect("id");
+        let voice = editor
+            .apply(media("/voice.wav", 4.0, true))
+            .expect("adds")
+            .created_id
+            .expect("id");
+        let music_lane = editor.project().active().tracks[0].id.clone();
+        let voice_lane = editor
+            .apply(Command::AddTrack { bottom: false })
+            .expect("adds")
+            .created_id
+            .expect("id");
+        let music_clip = lane(&mut editor, &music, &music_lane, &[0.0])[0].clone();
+        let voice_clip = lane(&mut editor, &voice, &voice_lane, &[20.0])[0].clone();
+        let duck = || Command::DuckUnder {
+            track_id: voice_lane.clone(),
+            depth_db: 12.0,
+        };
+
+        editor.apply(duck()).expect("ducks");
+        let timeline = editor.project().active();
+        let ride: Vec<(f64, f64)> = timeline
+            .clip(&music_clip)
+            .expect("exists")
+            .keys_on(KeyProperty::Volume)
+            .map(|key| (key.at, key.value))
+            .collect();
+        let duration = timeline.clip(&music_clip).unwrap().duration;
+        let voice_end = 20.0 + timeline.clip(&voice_clip).unwrap().duration;
+        assert_eq!(ride.len(), 4, "{ride:?}");
+        assert!((ride[1].0 - 20.0 / duration).abs() < 1e-9);
+        assert!((ride[1].1 - 10f64.powf(-12.0 / 20.0)).abs() < 1e-9);
+        assert!((ride[2].0 - voice_end / duration).abs() < 1e-9);
+        assert!(timeline.clip(&voice_clip).unwrap().keys.is_empty());
+
+        // The voice moves; ducking again rides where it is now.
+        editor
+            .apply(Command::MoveClips {
+                moves: vec![crate::commands::ClipMove {
+                    clip_id: voice_clip.clone(),
+                    start: 40.0,
+                    track_id: voice_lane.clone(),
+                }],
+            })
+            .expect("moves");
+        editor.apply(duck()).expect("ducks again");
+        let ride: Vec<f64> = editor
+            .project()
+            .active()
+            .clip(&music_clip)
+            .unwrap()
+            .keys_on(KeyProperty::Volume)
+            .map(|key| key.at)
+            .collect();
+        assert_eq!(ride.len(), 4);
+        assert!((ride[1] - 40.0 / duration).abs() < 1e-9);
+
+        // Undo takes back the second ride, whole.
+        editor.undo();
+        let ride: Vec<f64> = editor
+            .project()
+            .active()
+            .clip(&music_clip)
+            .unwrap()
+            .keys_on(KeyProperty::Volume)
+            .map(|key| key.at)
+            .collect();
+        assert!((ride[1] - 20.0 / duration).abs() < 1e-9);
+    }
+
     #[test]
     fn detach_and_reattach_round_trip_the_sound() {
         let (mut editor, _, clip_id) = fixture();

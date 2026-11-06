@@ -803,6 +803,46 @@ pub fn mix_pcm(
     )
 }
 
+/// The integrated loudness of the mix of `clips` with `buses` over it, in
+/// LUFS, from nothing to `duration`; None for a mix with no sound that
+/// passes the gates. Mixed in floats, so a sum that goes over full scale
+/// is measured as it is rather than as it would clip. See
+/// [`crate::loudness`].
+pub fn measure_loudness(
+    clips: &[AudioClip],
+    buses: &[AudioBus],
+    duration: f64,
+) -> Result<Option<f64>> {
+    ffi::init();
+    for chain in clips
+        .iter()
+        .map(|clip| &clip.filter_chain)
+        .chain(buses.iter().map(|bus| &bus.filter_chain))
+    {
+        validate_chain(chain)?;
+    }
+    let mut meter = crate::loudness::Meter::default();
+    run_mix(
+        clips,
+        buses,
+        (0.0, duration.max(0.0)),
+        "flt",
+        None,
+        Path::new("the mix"),
+        |mixed| {
+            // Packed floats: one plane, two channels of four bytes each.
+            let bytes = (mixed.samples() * 8).min(mixed.data(0).len());
+            for frame in mixed.data(0)[..bytes].chunks_exact(8) {
+                let left = f32::from_ne_bytes([frame[0], frame[1], frame[2], frame[3]]);
+                let right = f32::from_ne_bytes([frame[4], frame[5], frame[6], frame[7]]);
+                meter.push(f64::from(left), f64::from(right));
+            }
+            Ok(())
+        },
+    )?;
+    Ok(meter.integrated())
+}
+
 /// Opens the clips heard inside `window`, builds their graph and runs it,
 /// handing `take` every frame of the mix in `format` (stereo, at
 /// [`MIX_RATE`]) until the window's length has been taken. `frame_size`,

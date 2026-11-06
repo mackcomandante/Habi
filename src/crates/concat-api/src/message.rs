@@ -301,6 +301,10 @@ pub struct ExportSpec {
     /// SDR timeline.
     #[serde(default)]
     pub hdr: Option<bool>,
+    /// The integrated loudness to bring the sound to, in LUFS, -40 to 0:
+    /// -14 for YouTube, Instagram and TikTok. The mix as it is when absent.
+    #[serde(default)]
+    pub loudness_target: Option<f64>,
 }
 
 /// What a request hands back. Serialised as the payload alone: the variant

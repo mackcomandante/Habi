@@ -2114,6 +2114,9 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     app.on_export_ten_bit_changed(on_window!(|state, on: bool| {
         state.handle(Msg::Export(ExportMsg::TenBitChanged(on)));
     }));
+    app.on_export_loudness_changed(on_window!(|state, on: bool| {
+        state.handle(Msg::Export(ExportMsg::LoudnessChanged(on)));
+    }));
     app.on_export_bitrate_changed(on_window!(|state, mbps: f32| {
         state.handle(Msg::Export(ExportMsg::BitrateChanged(mbps)));
     }));
@@ -2270,6 +2273,12 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     }));
     app.on_voiceover_mute_changed(on_window!(|state, on: bool| {
         state.handle(Msg::Voiceover(VoiceoverMsg::Mute(on)));
+    }));
+    app.on_voiceover_clean_up_changed(on_window!(|state, on: bool| {
+        state.handle(Msg::Voiceover(VoiceoverMsg::CleanUp(on)));
+    }));
+    app.on_voiceover_duck_changed(on_window!(|state, on: bool| {
+        state.handle(Msg::Voiceover(VoiceoverMsg::Duck(on)));
     }));
     app.on_voiceover_gain_changed(on_window!(|state, db: f32| {
         state.handle(Msg::Voiceover(VoiceoverMsg::Gain(db)));

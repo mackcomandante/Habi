@@ -725,6 +725,7 @@ impl Api {
             bitrate_kbps: 0,
             color_range,
             hdr,
+            loudness_target: spec.loudness_target,
         };
 
         let project_path = session.path().to_owned();

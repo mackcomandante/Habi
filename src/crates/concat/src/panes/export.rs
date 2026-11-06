@@ -36,6 +36,9 @@ pub enum ExportMsg {
     RateChanged(i32),
     CodecChanged(i32),
     TenBitChanged(bool),
+    /// The sound brought to the platforms' loudness (true), or left as
+    /// the mix has it.
+    LoudnessChanged(bool),
     /// For an HDR timeline: written HDR (true), or tone-mapped to SDR.
     HdrChanged(bool),
     /// The target bitrate field, in Mbps: the bitrate becomes a custom one.
@@ -79,6 +82,8 @@ pub struct ExportPane {
     /// Index into `VideoCodec::ALL`.
     pub codec: usize,
     pub ten_bit: bool,
+    /// The sound is brought to [`concat_media::loudness::PLATFORM_TARGET`].
+    pub loudness: bool,
     /// An HDR timeline written tone-mapped to SDR rather than as it is.
     pub sdr: bool,
     /// The typed bitrate in kbps, the one written when `custom`.
@@ -111,6 +116,9 @@ impl Default for ExportPane {
             custom: false,
             codec: 0,
             ten_bit: false,
+            // On: every series we cut goes to the platforms, which play
+            // at -14 LUFS.
+            loudness: true,
             sdr: false,
             bitrate: 8000,
             phase: ExportPhase::Idle,
@@ -154,6 +162,7 @@ impl ExportPane {
                 }
             }
             ExportMsg::TenBitChanged(on) => self.ten_bit = on,
+            ExportMsg::LoudnessChanged(on) => self.loudness = on,
             ExportMsg::HdrChanged(on) => self.sdr = !on,
             ExportMsg::BitrateChanged(mbps) => {
                 if mbps.is_finite() {
@@ -493,6 +502,9 @@ impl ExportPane {
             // Video range, what every player and every platform expects.
             color_range: ColorRange::Limited,
             hdr: self.hdr(studio),
+            loudness_target: self
+                .loudness
+                .then_some(concat_media::loudness::PLATFORM_TARGET),
         };
         let (frame_w, frame_h) = studio.output_size();
         let titles = studio
@@ -640,6 +652,7 @@ impl ExportPane {
             keeps_alpha: self.codec(studio).keeps_alpha(),
             rate_controlled: self.codec(studio).rate_controlled(),
             ten_bit: self.ten_bit,
+            loudness: self.loudness,
             hdr_timeline: studio.timeline().video.color_space.is_hdr(),
             hdr: self.hdr(studio),
             deep_available: concat_media::VideoCodec::ALL

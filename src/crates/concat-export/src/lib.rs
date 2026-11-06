@@ -495,6 +495,12 @@ pub struct ExportRequest {
     /// clocks and keyframe fractions keep their local timing.
     #[serde(default)]
     pub effect_time_offset: f64,
+    /// The integrated loudness the file's sound is brought to, in LUFS:
+    /// the mix is measured, then written again with one gain and a limiter
+    /// over it (see `concat_media::loudness`). None leaves the mix as it
+    /// is, which is what a request that does not say gets.
+    #[serde(default)]
+    pub loudness_target: Option<f64>,
     /// What shows where no picture covers the frame, straight
     /// `[r, g, b, a]`; opaque black when a request does not say. See
     /// `VideoSettings::canvas`.
@@ -1001,6 +1007,12 @@ pub fn render_on(
     } else {
         request
     };
+    if request
+        .loudness_target
+        .is_some_and(|target| !(-40.0..=0.0).contains(&target))
+    {
+        return Err("the loudness target must be between -40 and 0 LUFS".into());
+    }
     if !request.effect_time_offset.is_finite()
         || request.effect_time_offset.abs() > concat_project::model::ranges::MAX_TIME
     {
@@ -1143,7 +1155,23 @@ pub fn render_on(
             reporter.cancelled()?;
             reporter.emit(0, total_frames, "mixing audio");
             let mix: Vec<AudioClip> = sound.iter().flat_map(|clip| audio_pieces(clip)).collect();
-            let buses = audio_buses(&resolved);
+            let mut buses = audio_buses(&resolved);
+            if let Some(target) = request.loudness_target {
+                reporter.emit(0, total_frames, "measuring loudness");
+                let measured = audio::measure_loudness(&mix, &buses, timeline_end.as_f64())
+                    .map_err(|error| error.to_string())?;
+                // A silent mix has no loudness to bring anywhere.
+                if let Some(measured) = measured {
+                    log::info!("export: the mix measures {measured:.1} LUFS, brought to {target:.1}");
+                    buses.push(concat_media::loudness::target_bus(
+                        measured,
+                        target,
+                        timeline_end.as_f64(),
+                    ));
+                }
+                reporter.cancelled()?;
+                reporter.emit(0, total_frames, "mixing audio");
+            }
             audio::mix_to_file_with(&mix, &buses, timeline_end.as_f64(), &mixed)
                 .map_err(|error| error.to_string())?;
 
@@ -2961,6 +2989,7 @@ pub fn preview_plan(
         color_space,
         hdr: false,
         effect_time_offset: 0.0,
+        loudness_target: None,
         canvas,
         clips: Vec::new(),
     };
@@ -4124,6 +4153,7 @@ mod tests {
             color_space: ColorSpace::Sdr,
             hdr: false,
             effect_time_offset: 0.0,
+            loudness_target: None,
             clips: vec![footage],
         };
         assert!(!nested.exists());
@@ -4206,6 +4236,7 @@ mod tests {
             color_space: ColorSpace::Sdr,
             hdr: false,
             effect_time_offset: 0.0,
+            loudness_target: None,
             clips: vec![footage],
         };
         let cancel = AtomicBool::new(false);
@@ -4309,6 +4340,7 @@ mod tests {
             color_space: ColorSpace::Sdr,
             hdr: false,
             effect_time_offset: 0.0,
+            loudness_target: None,
             clips: vec![footage.clone(), sound.clone()],
         };
         let render = |request: &ExportRequest| {
@@ -4674,6 +4706,7 @@ mod tests {
             color_space: ColorSpace::Sdr,
             hdr: false,
             effect_time_offset: 0.0,
+            loudness_target: None,
             clips: vec![picture, sound],
         };
         let cancel = AtomicBool::new(false);
