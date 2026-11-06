@@ -2,14 +2,14 @@
 # The build environment for a phone, as shell exports:
 #
 #   eval "$(scripts/mobile-env.sh aarch64-linux-android)"
-#   cargo ndk -t arm64-v8a --platform 26 build -p concat-android
+#   cargo ndk -t arm64-v8a --platform 26 build -p habi-android
 #
 #   eval "$(scripts/mobile-env.sh aarch64-apple-ios)"
-#   cargo build -p concat --target aarch64-apple-ios
+#   cargo build -p habi --target aarch64-apple-ios
 #
 # It names what the fetch scripts left in vendor/ - FFmpeg through
 # FFMPEG_DIR, and on Android the libraries the APK carries through
-# CONCAT_ANDROID_LIBS - and on Android the SDK pieces the build scripts of
+# HABI_ANDROID_LIBS - and on Android the SDK pieces the build scripts of
 # Slint's backend and whisper.cpp read. Run scripts/ffmpeg-mobile.sh for
 # the target first, and on Android scripts/android-libs.sh too.
 set -euo pipefail
@@ -26,7 +26,7 @@ case "$target" in
     [ "$target" = x86_64-linux-android ] && abi=x86_64
     libs=$workspace/vendor/android/jniLibs/$abi
     [ -f "$libs/libc++_shared.so" ] || { echo "no Android libraries for $target: run scripts/android-libs.sh $target" >&2; exit 1; }
-    echo "export CONCAT_ANDROID_LIBS='$libs'"
+    echo "export HABI_ANDROID_LIBS='$libs'"
     # The emulator's x86_64 build: ort publishes no ONNX Runtime for it,
     # so ort links Microsoft's (1.28.0, the version ort is built against),
     # which android-libs.sh put beside libc++, and the APK carries it with
@@ -64,7 +64,7 @@ case "$target" in
     #
     # Every library the APK carries is linked for 16 KB pages, as FFmpeg's
     # already is (ffmpeg-mobile.sh): a phone whose kernel uses them refuses
-    # a library aligned to 4 KB, and v0.2.8's libconcat_android.so was.
+    # a library aligned to 4 KB, and v0.2.8's libhabi_android.so was.
     # One RUSTFLAGS for both: cargo reads it whole and ignores the
     # target's own flags when it is set.
     rustflags='-C link-arg=-Wl,-z,max-page-size=16384'

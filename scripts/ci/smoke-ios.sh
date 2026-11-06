@@ -3,9 +3,9 @@
 # it, and fails if it does not come up and stay up: nothing else in the
 # phone build ever runs what it packages.
 #
-#   smoke-ios.sh [--out DIR] [--wait SECS] [--device UDID] [--no-smoke] Concat.app
+#   smoke-ios.sh [--out DIR] [--wait SECS] [--device UDID] [--no-smoke] Habi.app
 #
-# Concat.app is the bundle scripts/ios-app.sh lays out for
+# Habi.app is the bundle scripts/ios-app.sh lays out for
 # aarch64-apple-ios-sim; a device build cannot run on a simulator, and the
 # script says so rather than failing at the install. On a fresh iPhone
 # simulator of the newest iOS runtime Xcode has (or on UDID, which is left
@@ -22,7 +22,7 @@
 #      failures (could not start, an event loop that ended in an error),
 #      or a preview that failed ("Preview failed", logged as
 #      `preview: ...`, #312); and failing at the end unless the app's
-#      first log line (the logger's "Concat <version> · ios ...") is there.
+#      first log line (the logger's "Habi <version> · ios ...") is there.
 #
 # --no-smoke leaves out the first part. Whatever the outcome it leaves in
 # DIR (smoke-ios by default): the app's own output from both runs, the
@@ -37,7 +37,7 @@ device=""
 smoke=1
 
 usage() {
-  echo "usage: $0 [--out DIR] [--wait SECS] [--device UDID] [--no-smoke] Concat.app" >&2
+  echo "usage: $0 [--out DIR] [--wait SECS] [--device UDID] [--no-smoke] Habi.app" >&2
   exit 2
 }
 
@@ -87,7 +87,7 @@ cleanup() {
     wait "$pid" 2>/dev/null
   done
   # A crash report written since the run started, by the app's process.
-  find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name 'Concat*' -newer "$mark" \
+  find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name 'Habi*' -newer "$mark" \
     -exec cp {} "$out/" \; 2>/dev/null
   rm -f "$mark"
   if [ -n "$created" ]; then
@@ -149,7 +149,7 @@ print(runtime["identifier"], phone["identifier"], runtime["name"] + ", " + phone
 ') || fail "could not choose a simulator"
   read -r runtime type name <<< "$pick"
   echo "a new $name"
-  created=$(xcrun simctl create concat-smoke "$type" "$runtime")
+  created=$(xcrun simctl create habi-smoke "$type" "$runtime")
   device=$created
 fi
 echo "device $device"
@@ -215,8 +215,8 @@ done
 
 say "the outcome"
 # The logger's first line, written once the app's own code is running.
-grep -E -q 'Concat [0-9][^ ]* · ios' "$out/console.txt" \
-  || fail "the app's first log line (\"Concat <version> · ios ...\") never reached its output"
+grep -E -q 'Habi [0-9][^ ]* · ios' "$out/console.txt" \
+  || fail "the app's first log line (\"Habi <version> · ios ...\") never reached its output"
 echo "-- the app's output --"
 head -n 40 "$out/console.txt"
 echo

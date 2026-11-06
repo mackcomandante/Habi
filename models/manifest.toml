@@ -1,6 +1,6 @@
-# The models Concat downloads, and where they come from.
+# The models Habi downloads, and where they come from.
 #
-# Concat ships no weights inside its bundles - a cutout network, a Kokoro
+# Habi ships no weights inside its bundles - a cutout network, a Kokoro
 # voice bank and a whisper model together outweigh the editor many times
 # over, and most people never ask for all three. They are fetched the first
 # time a feature needs one.
@@ -9,7 +9,7 @@
 # release of this repository, under the `release` tag below, and that mirror
 # is what the app asks for; `upstream` is where the mirror was filled from
 # and what the app falls back to if our own release cannot be reached. The
-# point of the mirror is that a model Concat offers stays reachable, stays
+# point of the mirror is that a model Habi offers stays reachable, stays
 # the bytes we tested, and stays under one roof, rather than depending on a
 # third party's bucket keeping a path alive.
 #
@@ -34,7 +34,7 @@
 release = "models-v1"
 
 # ── Cutout ───────────────────────────────────────────────────────────────
-# src/crates/concat-vision/src/models.rs
+# src/crates/habi-vision/src/models.rs
 
 [[model]]
 id = "cutout-person"
@@ -91,7 +91,7 @@ upstream = "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve
 # build checks them.
 
 # ── Chatterbox ───────────────────────────────────────────────────────────
-# src/crates/concat-speech/src/chatterbox.rs. Resemble AI's Chatterbox
+# src/crates/habi-speech/src/chatterbox.rs. Resemble AI's Chatterbox
 # Turbo, the quantised ONNX export: nine files that make one bundle, each
 # a row since the mirror is flat. The `file` names carry the bundle's
 # name; the engine puts each back under the name its graph expects.
@@ -178,7 +178,7 @@ licence = "MIT"
 upstream = "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/language_model_quantized.onnx_data"
 
 # ── Transcription ────────────────────────────────────────────────────────
-# src/crates/concat-speech/src/transcribe.rs. whisper.cpp's GGML
+# src/crates/habi-speech/src/transcribe.rs. whisper.cpp's GGML
 # conversions of OpenAI's whisper.
 
 [[model]]

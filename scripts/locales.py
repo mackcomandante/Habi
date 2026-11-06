@@ -24,11 +24,9 @@ lines here.
 
 en.json is the inventory a translator starts from; see TRANSLATING.md.
 
-The app speaks the languages the READMEs are written in, one for one:
-every `locales/<code>.json` is compiled in through `BUILT_IN` in
-src/crates/concat/src/i18n.rs and has a `docs/README.<code>.md` (English's
-is README.md), and every README has its locale. `--check` fails on a
-language one side has and the other does not.
+Every `locales/<code>.json` is compiled in through `BUILT_IN` in
+src/crates/habi/src/i18n.rs. `--check` fails on a locale file that is not,
+or a code compiled in with no file.
 """
 import json
 import pathlib
@@ -47,7 +45,7 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CRATE = ROOT / "src" / "crates" / "concat"
+CRATE = ROOT / "src" / "crates" / "habi"
 LOCALES = CRATE / "locales"
 I18N = CRATE / "src" / "i18n.rs"
 DOCS = ROOT / "docs"
@@ -65,7 +63,7 @@ BUILT_IN_ENTRY = re.compile(r'\(\s*"([^"]+)",\s*include_str!\("\.\./locales/([^"
 # someone forgot: the app's name, units, and the names of formats and
 # things.
 SAME_KEYS = {
-    "settings.concat",
+    "settings.habi",
     "controls.hertz",
     "controls.kelvin",
     "export.cbr",
@@ -140,28 +138,19 @@ def inventory() -> tuple[dict[str, str], list[str]]:
 
 
 def parity() -> list[str]:
-    """Where the app's languages and the READMEs' part: a locale file the
-    app does not compile in, a code compiled in with no file, a locale
-    with no README, a README with no locale."""
+    """Where the app's languages and its locale files part: a locale file
+    the app does not compile in, or a code compiled in with no file."""
     files = {path.stem for path in LOCALES.glob("*.json")}
     built_in: set[str] = set()
     for code, file in BUILT_IN_ENTRY.findall(I18N.read_text(encoding="utf-8")):
         built_in.add(code)
         if code != file:
             files.add(f"{code} (BUILT_IN reads {file}.json)")
-    readmes = {path.name.removeprefix("README.").removesuffix(".md")
-               for path in DOCS.glob("README.*.md")}
-    if (ROOT / "README.md").exists():
-        readmes.add("en")
     out = []
-    out += [f"locales/{code}.json is not in BUILT_IN in src/crates/concat/src/i18n.rs"
+    out += [f"locales/{code}.json is not in BUILT_IN in src/crates/habi/src/i18n.rs"
             for code in sorted(files - built_in)]
     out += [f"BUILT_IN lists {code}, which has no locales/{code}.json"
             for code in sorted(built_in - files)]
-    out += [f"locales/{code}.json has no docs/README.{code}.md"
-            for code in sorted((files | built_in) - readmes)]
-    out += [f"docs/README.{code}.md has no locales/{code}.json"
-            for code in sorted(readmes - files)]
     return out
 
 
@@ -224,8 +213,7 @@ def main() -> int:
             return 1
         failed = 1 if problems else check(wanted, "--same" in sys.argv, "--strict" in sys.argv)
         if apart:
-            print(f"languages: the app and the READMEs part on {len(apart)}; "
-                  "every locale has a README and every README a locale")
+            print(f"languages: the app and its locale files part on {len(apart)}")
         return 1 if apart else failed
     write(LOCALES / "en.json", {"_": {"name": "English"}, **wanted})
     print(f"{len(wanted)} strings in {LOCALES / 'en.json'}")

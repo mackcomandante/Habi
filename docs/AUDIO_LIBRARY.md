@@ -1,15 +1,15 @@
-# The Concat sound library
+# The Habi sound library
 
-The Library's **Audio** page has a **Concat** shelf of built-in sounds and
+The Library's **Audio** page has a **Habi** shelf of built-in sounds and
 music (#60). Nothing ships inside the app: the shelf reads a manifest from
 the [`concatapp/assets`](https://github.com/concatapp/assets) repository the
-first time someone asks for it (a "Load Concat sounds" button, never at
+first time someone asks for it (a "Load Habi sounds" button, never at
 startup), and each sound is downloaded the first time it is played or used,
 then checked against its SHA-256 and kept in the app's cache.
 
 This page is what the asset curator produces for that to work.
 
-## Layout in `concatapp/assets`
+## Layout in `habiapp/assets`
 
 ```text
 audio/
@@ -33,7 +33,7 @@ and each sound from, in order:
 Upload every file to the `audio-v1` release as well. Then a file that moves in
 the repository can't break the shelf. Whichever source the bytes come from,
 they are checked against the manifest's `sha256`. The URLs are constants in
-`src/crates/concat-host/src/models.rs`: `SOUNDS_MANIFEST`, `SOUNDS_REPO` and
+`src/crates/habi-host/src/models.rs`: `SOUNDS_MANIFEST`, `SOUNDS_REPO` and
 `SOUNDS_RELEASE`.
 
 Until `audio/manifest.json` exists (the request answers 404), the shelf says

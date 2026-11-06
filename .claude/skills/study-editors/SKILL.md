@@ -1,11 +1,11 @@
 ---
 name: study-editors
-description: Launch, drive, screenshot and learn from the established video editors installed on this Mac - CapCut and DaVinci Resolve - to benchmark a Concat feature, settle how something should look or behave, or study an effect before re-creating it clean-room. Use whenever a decision about Concat's UI, UX, editing behaviour, effects, export or audio would be better made by seeing how CapCut or Resolve does it, even if the user doesn't say "open CapCut".
+description: Launch, drive, screenshot and learn from the established video editors installed on this Mac - CapCut and DaVinci Resolve - to benchmark a Habi feature, settle how something should look or behave, or study an effect before re-creating it clean-room. Use whenever a decision about Habi's UI, UX, editing behaviour, effects, export or audio would be better made by seeing how CapCut or Resolve does it, even if the user doesn't say "open CapCut".
 ---
 
 # Studying CapCut and DaVinci Resolve
 
-Concat is benchmarked against CapCut (the product goal) and, for pro behaviour, DaVinci Resolve. Both are installed here. Use them to answer "how should this work?" with evidence instead of guessing. Then write it down and build Concat's own version.
+Habi is benchmarked against CapCut (the product goal) and, for pro behaviour, DaVinci Resolve. Both are installed here. Use them to answer "how should this work?" with evidence instead of guessing. Then write it down and build Habi's own version.
 
 ## What is installed
 
@@ -18,7 +18,7 @@ Re-check versions with `defaults read <app>/Contents/Info.plist CFBundleShortVer
 
 ## Hard rules
 
-1. **Clean room.** Study how they look and behave, then build Concat's own: our code, our own or CC0 assets, our own names. Never copy, convert, decrypt, bundle or load at runtime anything from either install (shaders, PNG sequences, Lua, models, LUTs, fonts, sounds, encrypted files), and never name a Concat effect after a CapCut title. Reading a draft's JSON to learn its structure is fine; shipping a converter that loads CapCut's own assets is not.
+1. **Clean room.** Study how they look and behave, then build Habi's own: our code, our own or CC0 assets, our own names. Never copy, convert, decrypt, bundle or load at runtime anything from either install (shaders, PNG sequences, Lua, models, LUTs, fonts, sounds, encrypted files), and never name a Habi effect after a CapCut title. Reading a draft's JSON to learn its structure is fine; shipping a converter that loads CapCut's own assets is not.
 2. **Never capture the whole screen.** The user is working on the same Mac, and a full-screen grab captures their private windows. Capture only the editor's window, with `scripts/winshot.sh` below.
 3. **Never touch the user's real projects.** Work in a new scratch project or a copied draft. Don't sign in, buy, upgrade, upload media to CapCut's cloud, or accept any account or telemetry prompt. If the app demands a login for a feature, note that as a finding and stop there.
 4. **Leave it as you found it.** Quit the apps you launched when done (`osascript -e 'quit app "CapCut"'`). Delete scratch drafts and projects you created.
@@ -50,8 +50,8 @@ In order of preference:
 
 - Read first, click second. CapCut's draft JSON shows its data model (tracks, segments, keyframes, transitions, material types). The Resolve manual explains intent and edge cases that clicking won't reveal.
 - Measure, don't describe: timings (scrub latency, export speed on the same file), sizes (hit targets, panel widths in the window capture), defaults (bitrate, fades, easing), and what happens at edges (undo, overlap, trim past media end).
-- Compare against Concat on the same input. The `run-concat` skill launches Concat. Capture both windows at the same step.
+- Compare against Habi on the same input. The `run-habi` skill launches Habi. Capture both windows at the same step.
 
 ## Write it down
 
-Put durable findings in `reports/<Topic> - CapCut and Resolve versus Concat.md` (see `reports/CapCut effects versus Concat effects.md` for the shape). Cover what each app does, the evidence (window captures in the scratchpad, draft fields, manual pages), what Concat does today (file:line), and what Concat should do, which can be better than either. One-off answers go straight to the user instead.
+Put durable findings in `reports/<Topic> - CapCut and Resolve versus Habi.md` (see `reports/CapCut effects versus Habi effects.md` for the shape). Cover what each app does, the evidence (window captures in the scratchpad, draft fields, manual pages), what Habi does today (file:line), and what Habi should do, which can be better than either. One-off answers go straight to the user instead.

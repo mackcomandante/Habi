@@ -1156,275 +1156,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "concat"
-version = "0.2.9"
-dependencies = [
- "block2 0.6.2",
- "concat-api",
- "concat-core",
- "concat-effects",
- "concat-export",
- "concat-host",
- "concat-mcp",
- "concat-media",
- "concat-project",
- "concat-render",
- "concat-server",
- "concat-speech",
- "concat-text",
- "concat-vision",
- "dirs",
- "image",
- "libc",
- "log",
- "objc2 0.6.4",
- "objc2-foundation 0.3.2",
- "opener",
- "pollster",
- "rfd",
- "serde",
- "serde_json",
- "slint",
- "slint-build",
- "toml",
- "wayland-backend",
- "wayland-client",
- "wgpu",
- "winresource",
-]
-
-[[package]]
-name = "concat-android"
-version = "0.2.9"
-dependencies = [
- "android-build",
- "android_logger",
- "concat",
- "jni 0.22.4",
- "libc",
- "log",
- "slint",
-]
-
-[[package]]
-name = "concat-api"
-version = "0.2.9"
-dependencies = [
- "base64 0.22.1",
- "concat-core",
- "concat-effects",
- "concat-export",
- "concat-host",
- "concat-project",
- "png 0.17.16",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "concat-cli"
-version = "0.2.9"
-dependencies = [
- "clap",
- "concat-api",
- "concat-core",
- "concat-effects",
- "concat-host",
- "concat-media",
- "concat-render",
- "concat-server",
- "serde_json",
-]
-
-[[package]]
-name = "concat-core"
-version = "0.2.9"
-
-[[package]]
-name = "concat-effects"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "concat-project",
- "naga",
- "serde",
- "thiserror 2.0.20",
- "toml",
-]
-
-[[package]]
-name = "concat-export"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "concat-effects",
- "concat-media",
- "concat-project",
- "concat-render",
- "concat-vision",
- "log",
- "serde",
-]
-
-[[package]]
-name = "concat-host"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "concat-effects",
- "concat-export",
- "concat-media",
- "concat-project",
- "concat-render",
- "concat-text",
- "concat-vision",
- "cpal",
- "libc",
- "log",
- "memmap2",
- "png 0.17.16",
- "rustls",
- "rustls-native-certs",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "ureq 2.12.1",
- "webpki-roots 0.26.11",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "concat-mcp"
-version = "0.2.9"
-dependencies = [
- "concat-api",
- "concat-server",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "concat-media"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "ffmpeg-the-third",
- "libc",
- "log",
- "ndk 0.9.0",
- "resvg",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "concat-mobile"
-version = "0.2.9"
-dependencies = [
- "android_logger",
- "concat-core",
- "concat-export",
- "concat-host",
- "concat-media",
- "concat-project",
- "jni-sys 0.3.1",
- "log",
- "ndk 0.9.0",
- "ndk-context",
- "ndk-sys 0.6.0+11769913",
- "pollster",
- "raw-window-handle",
- "thiserror 2.0.20",
- "uniffi",
- "wgpu",
-]
-
-[[package]]
-name = "concat-project"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "schemars",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "concat-render"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "concat-effects",
- "concat-vision",
- "half",
- "log",
- "pollster",
- "wgpu",
-]
-
-[[package]]
-name = "concat-server"
-version = "0.2.9"
-dependencies = [
- "concat-api",
- "getrandom 0.3.4",
- "prost",
- "protox",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-stream",
- "tonic",
- "tonic-prost",
- "tonic-prost-build",
-]
-
-[[package]]
-name = "concat-speech"
-version = "0.2.9"
-dependencies = [
- "concat-host",
- "concat-media",
- "concat-vision",
- "log",
- "ort",
- "serde",
- "serde_json",
- "tokenizers",
- "ureq 2.12.1",
- "whisper-rs",
-]
-
-[[package]]
-name = "concat-text"
-version = "0.2.9"
-dependencies = [
- "fontdb 0.23.0",
- "memmap2",
- "rustybuzz",
- "tiny-skia 0.12.0",
- "ttf-parser",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-script",
-]
-
-[[package]]
-name = "concat-vision"
-version = "0.2.9"
-dependencies = [
- "concat-core",
- "concat-project",
- "ort",
- "png 0.17.16",
-]
-
-[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2665,6 +2396,275 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+]
+
+[[package]]
+name = "habi"
+version = "0.2.9"
+dependencies = [
+ "block2 0.6.2",
+ "dirs",
+ "habi-api",
+ "habi-core",
+ "habi-effects",
+ "habi-export",
+ "habi-host",
+ "habi-mcp",
+ "habi-media",
+ "habi-project",
+ "habi-render",
+ "habi-server",
+ "habi-speech",
+ "habi-text",
+ "habi-vision",
+ "image",
+ "libc",
+ "log",
+ "objc2 0.6.4",
+ "objc2-foundation 0.3.2",
+ "opener",
+ "pollster",
+ "rfd",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+ "toml",
+ "wayland-backend",
+ "wayland-client",
+ "wgpu",
+ "winresource",
+]
+
+[[package]]
+name = "habi-android"
+version = "0.2.9"
+dependencies = [
+ "android-build",
+ "android_logger",
+ "habi",
+ "jni 0.22.4",
+ "libc",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "habi-api"
+version = "0.2.9"
+dependencies = [
+ "base64 0.22.1",
+ "habi-core",
+ "habi-effects",
+ "habi-export",
+ "habi-host",
+ "habi-project",
+ "png 0.17.16",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "habi-cli"
+version = "0.2.9"
+dependencies = [
+ "clap",
+ "habi-api",
+ "habi-core",
+ "habi-effects",
+ "habi-host",
+ "habi-media",
+ "habi-render",
+ "habi-server",
+ "serde_json",
+]
+
+[[package]]
+name = "habi-core"
+version = "0.2.9"
+
+[[package]]
+name = "habi-effects"
+version = "0.2.9"
+dependencies = [
+ "habi-core",
+ "habi-project",
+ "naga",
+ "serde",
+ "thiserror 2.0.20",
+ "toml",
+]
+
+[[package]]
+name = "habi-export"
+version = "0.2.9"
+dependencies = [
+ "habi-core",
+ "habi-effects",
+ "habi-media",
+ "habi-project",
+ "habi-render",
+ "habi-vision",
+ "log",
+ "serde",
+]
+
+[[package]]
+name = "habi-host"
+version = "0.2.9"
+dependencies = [
+ "cpal",
+ "habi-core",
+ "habi-effects",
+ "habi-export",
+ "habi-media",
+ "habi-project",
+ "habi-render",
+ "habi-text",
+ "habi-vision",
+ "libc",
+ "log",
+ "memmap2",
+ "png 0.17.16",
+ "rustls",
+ "rustls-native-certs",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "ureq 2.12.1",
+ "webpki-roots 0.26.11",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "habi-mcp"
+version = "0.2.9"
+dependencies = [
+ "habi-api",
+ "habi-server",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "habi-media"
+version = "0.2.9"
+dependencies = [
+ "ffmpeg-the-third",
+ "habi-core",
+ "libc",
+ "log",
+ "ndk 0.9.0",
+ "resvg",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "habi-mobile"
+version = "0.2.9"
+dependencies = [
+ "android_logger",
+ "habi-core",
+ "habi-export",
+ "habi-host",
+ "habi-media",
+ "habi-project",
+ "jni-sys 0.3.1",
+ "log",
+ "ndk 0.9.0",
+ "ndk-context",
+ "ndk-sys 0.6.0+11769913",
+ "pollster",
+ "raw-window-handle",
+ "thiserror 2.0.20",
+ "uniffi",
+ "wgpu",
+]
+
+[[package]]
+name = "habi-project"
+version = "0.2.9"
+dependencies = [
+ "habi-core",
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "habi-render"
+version = "0.2.9"
+dependencies = [
+ "habi-core",
+ "habi-effects",
+ "habi-vision",
+ "half",
+ "log",
+ "pollster",
+ "wgpu",
+]
+
+[[package]]
+name = "habi-server"
+version = "0.2.9"
+dependencies = [
+ "getrandom 0.3.4",
+ "habi-api",
+ "prost",
+ "protox",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
+ "tonic",
+ "tonic-prost",
+ "tonic-prost-build",
+]
+
+[[package]]
+name = "habi-speech"
+version = "0.2.9"
+dependencies = [
+ "habi-host",
+ "habi-media",
+ "habi-vision",
+ "log",
+ "ort",
+ "serde",
+ "serde_json",
+ "tokenizers",
+ "ureq 2.12.1",
+ "whisper-rs",
+]
+
+[[package]]
+name = "habi-text"
+version = "0.2.9"
+dependencies = [
+ "fontdb 0.23.0",
+ "memmap2",
+ "rustybuzz",
+ "tiny-skia 0.12.0",
+ "ttf-parser",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-script",
+]
+
+[[package]]
+name = "habi-vision"
+version = "0.2.9"
+dependencies = [
+ "habi-core",
+ "habi-project",
+ "ort",
+ "png 0.17.16",
 ]
 
 [[package]]

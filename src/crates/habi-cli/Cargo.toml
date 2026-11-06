@@ -1,0 +1,34 @@
+[package]
+name = "habi-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Command line driver for the Habi engine."
+
+# `habi` is the editor window's binary; the driver gets the suffix.
+[[bin]]
+name = "habi-cli"
+path = "src/main.rs"
+
+[dependencies]
+habi-core.workspace = true
+habi-media.workspace = true
+habi-render.workspace = true
+# The `api` command: the Habi API over stdin and stdout. The `serve`
+# command: the same on a socket.
+habi-api.workspace = true
+habi-server.workspace = true
+serde_json.workspace = true
+# `preview` draws one effect's card, as the window does; `check` loads
+# packages and runs their probes.
+habi-effects.workspace = true
+habi-host.workspace = true
+clap.workspace = true
+
+[features]
+# `serve --grpc`. Off by default; see habi-server.
+grpc = ["habi-server/grpc"]
+
+[lints]
+workspace = true

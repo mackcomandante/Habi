@@ -1,10 +1,10 @@
 name: Build for phones
 
-# Builds Concat for Android and iOS and uploads one artifact per phone,
+# Builds Habi for Android and iOS and uploads one artifact per phone,
 # named like the desktop bundles from build-app.yml:
 #
-#   Android  arm64  -> Concat-<version>-android-arm64.apk
-#   iOS      arm64  -> Concat-<version>-ios-arm64.ipa
+#   Android  arm64  -> Habi-<version>-android-arm64.apk
+#   iOS      arm64  -> Habi-<version>-ios-arm64.ipa
 #
 # Reusable, the way build-app.yml is: release.yml calls it on every tag,
 # so a release carries the phones beside the desktops. Pull requests build
@@ -80,7 +80,6 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
-      - "scripts/readme/**"
   workflow_dispatch:
 
 # Keyed by the calling workflow too, so a call from a release never shares
@@ -126,7 +125,7 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' src/Cargo.toml | head -1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building Concat $version for ${{ matrix.target }}"
+          echo "Building Habi $version for ${{ matrix.target }}"
       # The toolchain src/rust-toolchain.toml pins, installed by name, with
       # the phone's standard library.
       - name: The pinned toolchain
@@ -183,11 +182,11 @@ jobs:
         run: |
           set -euo pipefail
           keystore=$RUNNER_TEMP/run.keystore
-          keytool -genkeypair -v -keystore "$keystore" -storepass concat -keypass concat \
-            -alias concat -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Concat, O=Concat" >/dev/null 2>&1
+          keytool -genkeypair -v -keystore "$keystore" -storepass habi -keypass habi \
+            -alias habi -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Habi, O=Habi" >/dev/null 2>&1
           echo "CARGO_APK_RELEASE_KEYSTORE=$keystore" >> "$GITHUB_ENV"
-          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=concat" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=habi" >> "$GITHUB_ENV"
 
       # The build environment first, then the build under it.
       - name: Build the APK
@@ -195,7 +194,7 @@ jobs:
         run: |
           set -o pipefail
           eval "$(scripts/mobile-env.sh ${{ matrix.target }})"
-          cargo apk build --release -p concat-android --target ${{ matrix.target }} 2>&1 | tee build.log
+          cargo apk build --release -p habi-android --target ${{ matrix.target }} 2>&1 | tee build.log
 
       # A release's APK is signed over again with the repository's key, so
       # it installs over the build before it. Only a release asks (`sign`);
@@ -239,7 +238,7 @@ jobs:
           fi
           sdk=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
           tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          apk=src/target/release/apk/Concat.apk
+          apk=src/target/release/apk/Habi.apk
           "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --ks-key-alias "$alias" --key-pass env:KEY_PASSWORD "$apk" < /dev/null
           rm -f "$keystore"
@@ -249,7 +248,7 @@ jobs:
       # and the build would not say so.
       - name: Every library is aligned for 16 KB pages
         if: matrix.ship
-        run: python3 scripts/ci/check-16k-pages.py src/target/release/apk/Concat.apk
+        run: python3 scripts/ci/check-16k-pages.py src/target/release/apk/Habi.apk
 
       - name: Build log to the summary (failure only)
         if: failure()
@@ -271,14 +270,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir stage
-          cp src/target/release/apk/Concat.apk "stage/Concat-$VERSION-android-${{ matrix.abi }}.apk"
+          cp src/target/release/apk/Habi.apk "stage/Habi-$VERSION-android-${{ matrix.abi }}.apk"
           ls -l stage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          # Concat-* is what a release publishes; the emulator's APK is
+          # Habi-* is what a release publishes; the emulator's APK is
           # named so it never is.
-          name: ${{ matrix.ship && 'Concat-android-arm64' || 'smoke-apk-android-x86_64' }}
+          name: ${{ matrix.ship && 'Habi-android-arm64' || 'smoke-apk-android-x86_64' }}
           path: stage/*
           if-no-files-found: error
 
@@ -337,7 +336,7 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          script: scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/Concat-*.apk
+          script: scripts/ci/smoke-android.sh --out smoke-android --wait 60 apk/Habi-*.apk
 
       # The log, the screenshot and the rest, pass or fail.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -361,7 +360,7 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' src/Cargo.toml | head -1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building Concat $version for aarch64-apple-ios"
+          echo "Building Habi $version for aarch64-apple-ios"
       - name: The pinned toolchain
         id: toolchain
         run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' src/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
@@ -401,7 +400,7 @@ jobs:
         run: |
           set -o pipefail
           eval "$(scripts/mobile-env.sh aarch64-apple-ios)"
-          cargo build --release -p concat --target aarch64-apple-ios 2>&1 | tee build.log
+          cargo build --release -p habi --target aarch64-apple-ios 2>&1 | tee build.log
 
       - name: Build log to the summary (failure only)
         if: failure()
@@ -426,7 +425,7 @@ jobs:
       # warning until a run has shown what is there.
       - name: Minimum iOS of everything in the app
         run: |
-          app=src/target/aarch64-apple-ios/release/Concat.app
+          app=src/target/aarch64-apple-ios/release/Habi.app
           scripts/ci/check-min-os.sh "$app" "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist")"
 
       # An .ipa is the bundle under Payload/ in a zip: the form every
@@ -440,13 +439,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p stage payload/Payload
-          cp -R src/target/aarch64-apple-ios/release/Concat.app payload/Payload/
-          (cd payload && ditto -c -k --keepParent Payload "../stage/Concat-$VERSION-ios-arm64.ipa")
+          cp -R src/target/aarch64-apple-ios/release/Habi.app payload/Payload/
+          (cd payload && ditto -c -k --keepParent Payload "../stage/Habi-$VERSION-ios-arm64.ipa")
           ls -l stage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Concat-ios-arm64
+          name: Habi-ios-arm64
           path: stage/*
           if-no-files-found: error
 
@@ -515,7 +514,7 @@ jobs:
           export FFMPEG_DIR="$PWD/vendor/ffmpeg/aarch64-apple-ios-sim"
           export IPHONEOS_DEPLOYMENT_TARGET=15.0
           export CMAKE_OSX_SYSROOT=iphonesimulator
-          cargo build --release -p concat --target aarch64-apple-ios-sim 2>&1 | tee build.log
+          cargo build --release -p habi --target aarch64-apple-ios-sim 2>&1 | tee build.log
 
       - name: Build log to the summary (failure only)
         if: failure()
@@ -539,7 +538,7 @@ jobs:
       # a launch as from the home screen, watched for a minute.
       - name: Start the app on a simulator
         timeout-minutes: 25
-        run: scripts/ci/smoke-ios.sh --out smoke-ios --wait 60 src/target/aarch64-apple-ios-sim/release/Concat.app
+        run: scripts/ci/smoke-ios.sh --out smoke-ios --wait 60 src/target/aarch64-apple-ios-sim/release/Habi.app
 
       # The app's output, the system log, the screenshot and any crash
       # report, pass or fail.
