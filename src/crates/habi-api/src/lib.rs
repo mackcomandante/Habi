@@ -365,9 +365,10 @@ impl Api {
     }
 
     /// Confines every write to `roots`: from here on a created project, an
-    /// instantiated template, an export and a preview file must land under
-    /// one of them, and any other path is `refused`. Reads - a probe, a
-    /// project opened by path - are not confined. An empty list confines
+    /// instantiated template, an export, a preview file and a project
+    /// opened or saved must be under one of them, and any other path is
+    /// `refused` - opening writes the folder's lock, and saving its
+    /// document. Reads - a probe, a project listed - are not confined. An empty list confines
     /// nothing, which is right for the process's own owner at a terminal
     /// and wrong for a socket.
     pub fn restrict_writes_to(&mut self, roots: Vec<PathBuf>) {
@@ -542,6 +543,7 @@ impl Api {
 
     /// [`Request::ProjectOpen`].
     pub fn open(&mut self, path: &str) -> Result<EditorView, ApiError> {
+        self.writable(path)?;
         let key = key_of(path);
         if let Some(session) = self.sessions.get(&key) {
             return Ok(session.view());
@@ -606,6 +608,7 @@ impl Api {
 
     /// [`Request::ProjectSave`].
     pub fn save(&mut self, path: &str, name: Option<&str>) -> Result<(), ApiError> {
+        self.writable(path)?;
         self.session_mut(path)?.save(name).map_err(ApiError::failed)
     }
 
@@ -1654,6 +1657,46 @@ mod tests {
             height: Some(9),
         }));
         assert_eq!(refused.code, ErrorCode::Invalid);
+    }
+
+    /// A project outside the roots is not opened - opening writes its
+    /// lock - and one opened before the roots were set is not saved.
+    #[test]
+    fn a_project_outside_the_roots_is_neither_opened_nor_saved() {
+        let (mut api, scratch, _events) = api();
+        let allowed = scratch.path().join("allowed");
+        std::fs::create_dir_all(&allowed).expect("allowed");
+        let outside = scratch.path().join("elsewhere");
+        std::fs::create_dir_all(&outside).expect("elsewhere");
+        let made = |api: &mut Api, name: &str| {
+            ok(api.dispatch(Request::ProjectCreate {
+                location: outside.to_string_lossy().into_owned(),
+                name: name.to_owned(),
+                video: None,
+            }));
+            outside.join(name).to_string_lossy().into_owned()
+        };
+        let open_before = made(&mut api, "Open");
+        let closed = made(&mut api, "Closed");
+        ok(api.dispatch(Request::ProjectClose {
+            path: closed.clone(),
+            save: false,
+        }));
+        api.restrict_writes_to(vec![allowed]);
+
+        let refused = err(api.dispatch(Request::ProjectOpen {
+            path: closed.clone(),
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
+        assert!(
+            !Path::new(&closed).join(lock::FILE).exists(),
+            "no lock left in a folder outside the roots"
+        );
+        let refused = err(api.dispatch(Request::ProjectSave {
+            path: open_before,
+            name: None,
+        }));
+        assert_eq!(refused.code, ErrorCode::Refused);
     }
 
     #[test]

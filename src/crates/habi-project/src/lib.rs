@@ -3314,6 +3314,53 @@ mod tests {
     /// down under the voice and leaves the voice alone; a second duck
     /// after the voice moved replaces the first ride rather than adding
     /// to it; and the whole thing is one undo step.
+    /// A sound the voice does not reach keeps a volume ride made by hand:
+    /// ducking runs after every take and must not undo work elsewhere.
+    #[test]
+    fn ducking_leaves_a_ride_away_from_the_voice_alone() {
+        use crate::model::KeyProperty;
+        let mut editor = Editor::new();
+        let music = editor
+            .apply(media("/music.wav", 10.0, true))
+            .expect("adds")
+            .created_id
+            .expect("id");
+        let music_lane = editor.project().active().tracks[0].id.clone();
+        let voice_lane = editor
+            .apply(Command::AddTrack { bottom: false })
+            .expect("adds")
+            .created_id
+            .expect("id");
+        let clips = lane(&mut editor, &music, &music_lane, &[0.0, 100.0]);
+        lane(&mut editor, &music, &voice_lane, &[2.0]);
+        editor
+            .apply(Command::SetClipKey {
+                clip_id: clips[1].clone(),
+                property: KeyProperty::Volume,
+                at: 0.5,
+                value: 0.3,
+                ease: Default::default(),
+            })
+            .expect("keyed");
+        editor
+            .apply(Command::DuckUnder {
+                track_id: voice_lane,
+                depth_db: 12.0,
+            })
+            .expect("ducks");
+        let timeline = editor.project().active();
+        let values = |id: &str| -> Vec<f64> {
+            timeline
+                .clip(id)
+                .unwrap()
+                .keys_on(KeyProperty::Volume)
+                .map(|key| key.value)
+                .collect()
+        };
+        assert!(!values(&clips[0]).is_empty(), "the clip under the voice is ridden");
+        assert_eq!(values(&clips[1]), vec![0.3], "the far one keeps its own");
+    }
+
     #[test]
     fn ducking_lowers_the_music_under_the_voice_and_replaces_its_old_ride() {
         use crate::model::KeyProperty;

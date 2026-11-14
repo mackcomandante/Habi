@@ -838,8 +838,10 @@ pub enum Command {
     /// the camera's own sound - and brings it back up in the pauses: the
     /// ducking an editor otherwise rides by hand. Writes volume keys on
     /// each clip it lowers, so the ride shows and stays editable, and
-    /// replaces whatever volume keys those clips had; a clip nowhere under
-    /// the voice is given its constant level back. Pauses shorter than
+    /// replaces whatever volume keys those clips had. A clip the voice does
+    /// not reach is left as it is, its own keys and all: ducking after
+    /// every take must not undo a ride made by hand elsewhere. Pauses
+    /// shorter than
     /// [`DUCK_BRIDGE`] stay down, so the music does not pump between
     /// sentences. See `audio::duck_keys`.
     DuckUnder {

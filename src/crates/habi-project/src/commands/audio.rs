@@ -164,10 +164,10 @@ pub(super) fn apply(
                 .filter(|clip| clip.track_id != track_id && sounds(clip))
             {
                 let keys = duck_keys(shared.start, shared.duration, shared.volume, gain, &spans);
-                let ridden = shared.keys_on(KeyProperty::Volume).count();
-                if ridden == 0 && keys.is_empty() {
-                    // Copied only when it changes, so the undo history
-                    // keeps sharing the clips the voice is nowhere near.
+                if keys.is_empty() {
+                    // Nowhere near the voice: its own ride, if it has one,
+                    // is the user's, and the clip stays shared in the
+                    // undo history.
                     continue;
                 }
                 let clip = Arc::make_mut(shared);
