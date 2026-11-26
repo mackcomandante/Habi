@@ -675,8 +675,7 @@ fn on_gpu(file: &Path) -> Option<Enhancer> {
             prelu: layer.prelu,
         })
         .collect();
-    let upscaler =
-        habi_render::upscale::Upscaler::new(&layers, net.scale as u32, vision::WINDOW)?;
+    let upscaler = habi_render::upscale::Upscaler::new(&layers, net.scale as u32, vision::WINDOW)?;
     log::info!(
         "enhance: on the GPU{}",
         if upscaler.half() {

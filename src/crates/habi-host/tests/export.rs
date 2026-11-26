@@ -909,9 +909,8 @@ fn a_background_fills_the_bars_in_the_export_and_the_monitor() {
             clips: studio.session.flattened_clips(),
             color_space: Default::default(),
         };
-        let pixels =
-            habi_export::preview_frame(&habi_media::ReaderPool::with_defaults(), &request)
-                .expect("the monitor draws the frame");
+        let pixels = habi_export::preview_frame(&habi_media::ReaderPool::with_defaults(), &request)
+            .expect("the monitor draws the frame");
         Frame::from_rgba(width, height, pixels).expect("a whole frame")
     };
     let agree = |label: &str, exported: &Exported, shown: &Frame| {

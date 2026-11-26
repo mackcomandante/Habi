@@ -14,14 +14,14 @@
 
 use std::path::Path;
 
-use habi_core::animate::Track;
-use habi_core::time::Rational;
 use ffmpeg_the_third as ffmpeg;
 use ffmpeg_the_third::codec::encoder;
 use ffmpeg_the_third::filter;
 use ffmpeg_the_third::util::channel_layout::ChannelLayout;
 use ffmpeg_the_third::util::format::Sample;
 use ffmpeg_the_third::util::frame::audio::Audio;
+use habi_core::animate::Track;
+use habi_core::time::Rational;
 
 use crate::error::{Error, Result};
 use crate::ffi;

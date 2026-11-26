@@ -6,13 +6,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use habi_core::frame::{Chroma, Depth, Frame, Signal, Yuv420, YuvLayout};
-use habi_core::time::FrameRate;
 use ffmpeg_the_third as ffmpeg;
 use ffmpeg_the_third::codec::encoder;
 use ffmpeg_the_third::format::{self, Pixel};
 use ffmpeg_the_third::software::scaling;
 use ffmpeg_the_third::util::frame::video::Video;
+use habi_core::frame::{Chroma, Depth, Frame, Signal, Yuv420, YuvLayout};
+use habi_core::time::FrameRate;
 
 use crate::decode::ColorRange;
 use crate::error::{Error, Result};
@@ -2385,8 +2385,7 @@ mod tests {
     /// rather than coast under. See `paint_footage` for why that picture.
     #[test]
     fn a_cbr_export_opens_and_holds_its_rate() {
-        let dir =
-            std::env::temp_dir().join(format!("habi-media-cbr-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("habi-media-cbr-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch dir");
         const KBPS: u32 = 1_000;
@@ -2434,8 +2433,7 @@ mod tests {
     /// pads. Busy is the CBR test's picture (see `paint_footage`).
     #[test]
     fn an_average_export_keeps_near_its_target_and_does_not_pad() {
-        let dir =
-            std::env::temp_dir().join(format!("habi-media-abr-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("habi-media-abr-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch dir");
         const KBPS: u32 = 1_000;
@@ -2732,8 +2730,7 @@ mod tests {
     /// writes a file.
     #[test]
     fn a_software_only_encoder_opens_on_the_cpu() {
-        let dir =
-            std::env::temp_dir().join(format!("habi-media-cpu-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("habi-media-cpu-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch dir");
         let path = dir.join("cpu.mp4");
@@ -3299,8 +3296,7 @@ mod tests {
         use crate::decode::{DecodeOptions, Decoder, FrameSource};
         const GREYS: [u8; 4] = [0, 64, 128, 255];
         for range in ColorRange::ALL {
-            let path =
-                std::env::temp_dir().join(format!("habi-encode-range-{}.mp4", range.name()));
+            let path = std::env::temp_dir().join(format!("habi-encode-range-{}.mp4", range.name()));
             let options = EncodeOptions {
                 preset: "ultrafast".to_owned(),
                 // Near-lossless, so a level is a level and not a quantiser's

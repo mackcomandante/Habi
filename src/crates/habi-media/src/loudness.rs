@@ -48,7 +48,11 @@ impl Biquad {
 fn k_weighting() -> [Biquad; 2] {
     [
         Biquad {
-            b: [1.535_124_859_586_97, -2.691_696_189_406_38, 1.198_392_810_852_85],
+            b: [
+                1.535_124_859_586_97,
+                -2.691_696_189_406_38,
+                1.198_392_810_852_85,
+            ],
             a: [-1.690_659_293_182_41, 0.732_480_774_215_85],
             z: [0.0; 2],
         },
@@ -177,7 +181,9 @@ mod tests {
     #[test]
     fn a_sine_reads_where_the_standard_puts_it() {
         let amplitude = 10f64.powf(-20.0 / 20.0);
-        let lufs = tone(amplitude, 5.0).integrated().expect("a tone is loud enough");
+        let lufs = tone(amplitude, 5.0)
+            .integrated()
+            .expect("a tone is loud enough");
         assert!((lufs - -20.0).abs() < 0.1, "read {lufs:.2} LUFS");
     }
 
@@ -185,7 +191,10 @@ mod tests {
     fn six_db_quieter_reads_six_lu_lower() {
         let loud = tone(0.5, 3.0).integrated().unwrap();
         let quiet = tone(0.25, 3.0).integrated().unwrap();
-        assert!((loud - quiet - 6.02).abs() < 0.05, "{loud:.2} vs {quiet:.2}");
+        assert!(
+            (loud - quiet - 6.02).abs() < 0.05,
+            "{loud:.2} vs {quiet:.2}"
+        );
     }
 
     #[test]
@@ -197,14 +206,25 @@ mod tests {
     #[test]
     fn the_bus_turns_a_quiet_mix_up_to_the_target() {
         let bus = target_bus(-18.6, PLATFORM_TARGET, 90.0);
-        assert!(bus.filter_chain.starts_with("volume=4.60dB,alimiter=limit=0.8414"));
+        assert!(
+            bus.filter_chain
+                .starts_with("volume=4.60dB,alimiter=limit=0.8414")
+        );
         assert!(bus.audible());
         crate::audio::validate_chain(&bus.filter_chain).unwrap();
     }
 
     #[test]
     fn the_gain_is_clamped() {
-        assert!(target_bus(-60.0, -14.0, 1.0).filter_chain.starts_with("volume=20.00dB"));
-        assert!(target_bus(0.0, -30.0, 1.0).filter_chain.starts_with("volume=-20.00dB"));
+        assert!(
+            target_bus(-60.0, -14.0, 1.0)
+                .filter_chain
+                .starts_with("volume=20.00dB")
+        );
+        assert!(
+            target_bus(0.0, -30.0, 1.0)
+                .filter_chain
+                .starts_with("volume=-20.00dB")
+        );
     }
 }

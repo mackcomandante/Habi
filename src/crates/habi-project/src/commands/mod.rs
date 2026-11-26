@@ -1375,9 +1375,7 @@ pub fn apply(
         | Command::FrameClip { .. }) => properties::apply(project, mint, command),
         command @ (Command::DetachAudio { .. }
         | Command::ReattachAudio { .. }
-        | Command::DuckUnder { .. }) => {
-            audio::apply(project, mint, command)
-        }
+        | Command::DuckUnder { .. }) => audio::apply(project, mint, command),
         command @ (Command::AddTrack { .. }
         | Command::RemoveTrack { .. }
         | Command::SetTrackFlag { .. }) => tracks::apply(project, mint, command),

@@ -378,9 +378,15 @@ mod tests {
         }
         let scratch = tempfile::tempdir().expect("scratch");
         let mine = ProjectLock::acquire(scratch.path(), "window").expect("taken");
-        assert!(scratch.path().join(CONCAT_FILE).is_file(), "Concat's is held too");
+        assert!(
+            scratch.path().join(CONCAT_FILE).is_file(),
+            "Concat's is held too"
+        );
         drop(mine);
-        assert!(!scratch.path().join(CONCAT_FILE).exists(), "and goes with it");
+        assert!(
+            !scratch.path().join(CONCAT_FILE).exists(),
+            "and goes with it"
+        );
 
         let mut child = Command::new(std::env::current_exe().expect("this test"))
             .args([
@@ -406,7 +412,10 @@ mod tests {
         }
         let refused = ProjectLock::acquire(scratch.path(), "api").expect_err("Concat has it");
         assert!(matches!(refused, LockError::Held(_)), "{refused:?}");
-        assert!(!scratch.path().join(FILE).exists(), "Habi's own is let go again");
+        assert!(
+            !scratch.path().join(FILE).exists(),
+            "Habi's own is let go again"
+        );
         assert!(ProjectLock::holder(scratch.path()).is_some());
         let _ = child.kill();
         let _ = child.wait();

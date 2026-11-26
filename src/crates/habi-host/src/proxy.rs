@@ -470,8 +470,7 @@ mod tests {
 
     #[test]
     fn a_sweep_keeps_what_is_named_and_what_is_being_written() {
-        let scratch =
-            std::env::temp_dir().join(format!("habi-proxy-sweep-{}", std::process::id()));
+        let scratch = std::env::temp_dir().join(format!("habi-proxy-sweep-{}", std::process::id()));
         let dir = scratch.join("cache").join("proxy");
         std::fs::create_dir_all(&dir).expect("a proxy folder");
         let kept = dir.join("1111111111111111.mp4");

@@ -983,10 +983,7 @@ pub fn describe(error: habi_media::Error) -> String {
 mod tests {
     use super::*;
 
-    fn probed(
-        path: &str,
-        duration: Option<habi_core::time::Rational>,
-    ) -> habi_media::MediaInfo {
+    fn probed(path: &str, duration: Option<habi_core::time::Rational>) -> habi_media::MediaInfo {
         habi_media::MediaInfo {
             path: std::path::PathBuf::from(path),
             duration,
@@ -1282,8 +1279,7 @@ mod tests {
         use habi_media::{EncodeOptions, Encoder, FrameSink};
         use habi_project::{Command, DocumentSettings, Editor, commands::NewMedia};
 
-        let scratch =
-            std::env::temp_dir().join(format!("habi-poster-test-{}", std::process::id()));
+        let scratch = std::env::temp_dir().join(format!("habi-poster-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&scratch);
         std::fs::create_dir_all(&scratch).expect("scratch dir");
 

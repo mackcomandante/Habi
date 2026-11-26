@@ -1337,10 +1337,8 @@ fn mix_span(
     key: &str,
     destination: &Path,
 ) -> Result<Pcm, String> {
-    let clips: Vec<habi_media::audio::AudioClip> =
-        bus.clips.iter().map(ClipSpec::engine).collect();
-    let layers: Vec<habi_media::audio::AudioBus> =
-        bus.layers.iter().map(BusSpec::engine).collect();
+    let clips: Vec<habi_media::audio::AudioClip> = bus.clips.iter().map(ClipSpec::engine).collect();
+    let layers: Vec<habi_media::audio::AudioBus> = bus.layers.iter().map(BusSpec::engine).collect();
     write_span(directory, key, destination, |file, writer| {
         let mut failed: Option<String> = None;
         habi_media::audio::mix_pcm(

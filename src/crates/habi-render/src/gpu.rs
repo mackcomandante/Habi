@@ -3950,8 +3950,9 @@ impl Shape {
         drop(data);
         let (width, height) = (self.width, self.height);
         match self.kind {
-            Kind::Yuv(layout) => habi_core::frame::Yuv420::new(width, height, layout, pixels)
-                .map(crate::Drawn::Yuv),
+            Kind::Yuv(layout) => {
+                habi_core::frame::Yuv420::new(width, height, layout, pixels).map(crate::Drawn::Yuv)
+            }
             // Sixteen-bit integers, opaque already: the rows as they are.
             Kind::Rgba {
                 deep: true, output, ..

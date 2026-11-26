@@ -49,11 +49,8 @@ impl Studio {
         let clips = if cached {
             std::sync::Arc::clone(&self.flat.as_ref().expect("checked").3)
         } else {
-            let mut clips = habi_export::flatten::flatten_timeline_in(
-                self.project(),
-                None,
-                Some(&project_dir),
-            );
+            let mut clips =
+                habi_export::flatten::flatten_timeline_in(self.project(), None, Some(&project_dir));
             // Titles, painted to pictures and rejoined; see habi-host's titles.
             if self.echo.is_some() {
                 // A change in flight: the titles are painted in memory at

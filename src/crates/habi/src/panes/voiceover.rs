@@ -766,9 +766,7 @@ impl VoiceoverPane {
             commands.push(Command::UpdateClip {
                 clip_id: clip.to_owned(),
                 patch: habi_project::commands::ClipPatch {
-                    filters: Some(vec![habi_project::model::AppliedFilter::new(
-                        ENHANCE_VOICE,
-                    )]),
+                    filters: Some(vec![habi_project::model::AppliedFilter::new(ENHANCE_VOICE)]),
                     ..Default::default()
                 },
             });

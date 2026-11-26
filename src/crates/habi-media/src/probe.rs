@@ -5,9 +5,9 @@
 
 use std::path::{Path, PathBuf};
 
+use ffmpeg_the_third as ffmpeg;
 use habi_core::frame::Signal;
 use habi_core::time::{FrameRate, Rational};
-use ffmpeg_the_third as ffmpeg;
 
 use crate::decode::ColorRange;
 use crate::error::{Error, Result};

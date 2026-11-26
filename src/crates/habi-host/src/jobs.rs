@@ -216,8 +216,7 @@ mod tests {
 
     #[test]
     fn a_mark_left_by_a_running_process_is_not_a_death() {
-        let dir =
-            std::env::temp_dir().join(format!("habi-tripwire-alive-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("habi-tripwire-alive-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         // pid 1 is always running on a unix.
         if cfg!(unix) {

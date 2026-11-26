@@ -253,8 +253,7 @@ mod tests {
     /// character maps.
     #[test]
     fn every_locale_has_a_glyph_for_every_character() {
-        const INTERFACE: &[u8] =
-            include_bytes!("../../habi-text/fonts/HankenGrotesk-Regular.ttf");
+        const INTERFACE: &[u8] = include_bytes!("../../habi-text/fonts/HankenGrotesk-Regular.ttf");
         let mut collection = collection();
         let mut faces: Vec<(&[u8], fontique::FontInfo)> = Vec::new();
         let interface = collection.register_fonts(fontique::Blob::new(Arc::new(INTERFACE)), None);

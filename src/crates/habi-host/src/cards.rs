@@ -424,8 +424,7 @@ pub fn draw_all(
         .or_else(WgpuCompositor::new)
         .ok_or_else(|| "no GPU or software renderer is available to draw with".to_owned())
         .and_then(|compositor| {
-            if compositor.on_software_adapter() && std::env::var_os("HABI_REQUIRE_GPU").is_none()
-            {
+            if compositor.on_software_adapter() && std::env::var_os("HABI_REQUIRE_GPU").is_none() {
                 return Err("a software adapter only; the cards are left undrawn".to_owned());
             }
             Painter::new(compositor, &still_in(dir)?, WIDTH, HEIGHT)

@@ -3357,7 +3357,10 @@ mod tests {
                 .map(|key| key.value)
                 .collect()
         };
-        assert!(!values(&clips[0]).is_empty(), "the clip under the voice is ridden");
+        assert!(
+            !values(&clips[0]).is_empty(),
+            "the clip under the voice is ridden"
+        );
         assert_eq!(values(&clips[1]), vec![0.3], "the far one keeps its own");
     }
 

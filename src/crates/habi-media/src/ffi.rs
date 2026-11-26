@@ -9,8 +9,8 @@ use std::ffi::CStr;
 use std::path::Path;
 use std::sync::Once;
 
-use habi_core::time::Rational;
 use ffmpeg_the_third as ffmpeg;
+use habi_core::time::Rational;
 use libc::{c_char, c_int, c_void};
 
 use crate::error::Error;

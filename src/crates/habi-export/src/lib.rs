@@ -1162,7 +1162,9 @@ pub fn render_on(
                     .map_err(|error| error.to_string())?;
                 // A silent mix has no loudness to bring anywhere.
                 if let Some(measured) = measured {
-                    log::info!("export: the mix measures {measured:.1} LUFS, brought to {target:.1}");
+                    log::info!(
+                        "export: the mix measures {measured:.1} LUFS, brought to {target:.1}"
+                    );
                     buses.push(habi_media::loudness::target_bus(
                         measured,
                         target,
@@ -2034,8 +2036,7 @@ struct Writer {
 
 /// The encoder's thread: the time it spent encoding, or how many frames it
 /// had written when it stopped and why.
-type EncoderThread =
-    std::thread::JoinHandle<Result<std::time::Duration, (i64, habi_media::Error)>>;
+type EncoderThread = std::thread::JoinHandle<Result<std::time::Duration, (i64, habi_media::Error)>>;
 
 impl Writer {
     /// Opens the encoder `open` makes on a thread of its own - FFmpeg's
@@ -3026,11 +3027,7 @@ fn preview_timeline(request: &PreviewFrameRequest) -> PreviewPlan {
 /// Compositing is skipped - the pull composites - and so are failures: a
 /// source that will not decode fails the pull too, and that is the path
 /// with an error channel.
-pub fn preview_prefetch(
-    pool: &habi_media::ReaderPool,
-    request: &PreviewFrameRequest,
-    frames: u32,
-) {
+pub fn preview_prefetch(pool: &habi_media::ReaderPool, request: &PreviewFrameRequest, frames: u32) {
     preview_prefetch_of(pool, &preview_timeline(request), request.time, frames);
 }
 
@@ -3576,8 +3573,8 @@ mod tests {
 
         let (width, height) = (64_u32, 64_u32);
         let solid = |name: &str, colour: [u8; 3]| -> Option<String> {
-            let path = std::env::temp_dir()
-                .join(format!("habi-chain-{name}-{}.mp4", std::process::id()));
+            let path =
+                std::env::temp_dir().join(format!("habi-chain-{name}-{}.mp4", std::process::id()));
             let mut encoder = Encoder::create(
                 &path,
                 width,
@@ -3701,10 +3698,8 @@ mod tests {
         use habi_media::{EncodeOptions, Encoder, FrameSink};
 
         let (width, height) = (128_u32, 72_u32);
-        let path = std::env::temp_dir().join(format!(
-            "habi-preview-geometry-{}.mp4",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("habi-preview-geometry-{}.mp4", std::process::id()));
         let Ok(mut encoder) = Encoder::create(
             &path,
             width,
@@ -3892,10 +3887,8 @@ mod tests {
         use habi_project::{Command, Editor};
 
         let (width, height) = (64_u32, 64_u32);
-        let path = std::env::temp_dir().join(format!(
-            "habi-adjustment-layer-{}.mp4",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("habi-adjustment-layer-{}.mp4", std::process::id()));
         let Ok(mut encoder) = Encoder::create(
             &path,
             width,

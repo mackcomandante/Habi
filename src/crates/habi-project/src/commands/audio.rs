@@ -303,7 +303,8 @@ mod tests {
     #[test]
     fn a_clip_starting_under_the_voice_starts_low() {
         let keys = duck_keys(15.0, 10.0, 0.8, HALF, &[(10.0, 20.0)]);
-        let near = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9;
+        let near =
+            |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9;
         assert!(near(keys[0], (0.0, 0.4)));
         assert!(near(keys[1], (0.5, 0.4)));
         assert!(near(keys[2], (0.58, 0.8)));

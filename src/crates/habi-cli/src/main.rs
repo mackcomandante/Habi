@@ -216,10 +216,7 @@ fn serve(
     };
     let server = habi_server::Server::start(config, habi_api::Api::new)?;
     if let Some(address) = server.json_addr() {
-        println!(
-            "Habi API {}: JSON-RPC on {address}",
-            habi_api::API_VERSION
-        );
+        println!("Habi API {}: JSON-RPC on {address}", habi_api::API_VERSION);
     }
     if let Some(path) = server.socket_path() {
         println!(
