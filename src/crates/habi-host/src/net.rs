@@ -190,6 +190,20 @@ pub fn get(
     }
 }
 
+/// An agent for `url` with these timeouts, trusting the system's roots,
+/// through the proxy the environment or the system names for it: for a
+/// caller that sends something other than a GET, such as a request to an
+/// AI model's API. No direct retry when the proxy fails, unlike [`get`]:
+/// a POST is not repeated behind the caller's back.
+pub fn agent_for(url: &str, connect: Duration, read: Duration) -> ureq::Agent {
+    agent(
+        crate::route::for_url(url).as_ref(),
+        connect,
+        read,
+        Trust::System,
+    )
+}
+
 /// An agent with these timeouts, through `route` when there is one.
 fn agent(route: Option<&Route>, connect: Duration, read: Duration, trust: Trust) -> ureq::Agent {
     let tls = match trust {

@@ -143,6 +143,9 @@ pub struct Preferences {
     /// The Habi API on a socket while the window is open.
     #[serde(default)]
     pub server: ServerPrefs,
+    /// Auto edit: which model edits, and how it is reached.
+    #[serde(default)]
+    pub ai: AiPrefs,
     /// The look new titles start from and generated captions are set in,
     /// kept from a title by the Text panel's "Use for new titles"; its
     /// words are empty. None starts titles in the bundled face.
@@ -294,6 +297,29 @@ impl Default for ServerPrefs {
             token: String::new(),
         }
     }
+}
+
+/// The Settings sheet's AI page: the model an auto edit runs on. Keys
+/// live here, in a file only its owner can read (see `write_private`).
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AiPrefs {
+    /// 0 Claude Code on this Mac, 1 the Claude API, 2 another model's API.
+    pub provider: usize,
+    /// Claude Code's `--model`; empty for its default.
+    pub claude_code_model: String,
+    /// The Claude API key; empty reads `ANTHROPIC_API_KEY`.
+    pub anthropic_key: String,
+    /// The Claude API model; empty for `habi_auto::agent::CLAUDE_MODEL`.
+    pub anthropic_model: String,
+    /// A chat-completions server, before `/chat/completions`.
+    pub openai_base_url: String,
+    /// Its key; empty for a server that needs none.
+    pub openai_key: String,
+    /// Its model id.
+    pub openai_model: String,
+    /// The FLUX environment; empty for `~/.venvs/mflux`.
+    pub flux: String,
 }
 
 /// Where the window's server listens unless told otherwise: loopback, on

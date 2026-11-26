@@ -44,6 +44,21 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = writeln!(std::io::stdout(), "whisper runs on {cpu}");
         return Ok(());
     }
+    // The auto edit's asset tools, served to Claude Code during a run.
+    if let Ok(Launch::AutoTools(folder)) = &launch {
+        let _ = habi_host::logs::open_console(None);
+        return habi_auto::mcp::serve(folder).map_err(slint::PlatformError::Other);
+    }
+    // An auto edit from the command line: no window.
+    if let Ok(Launch::AutoEdit(args)) = &launch {
+        let _ = habi_host::logs::open_console(None);
+        let exe = std::env::current_exe()
+            .map_err(|error| slint::PlatformError::Other(error.to_string()))?;
+        return habi_auto::cli(args, exe).map_err(|error| {
+            eprintln!("auto edit: {error}");
+            slint::PlatformError::Other(error)
+        });
+    }
     // An agent's MCP server: no window, no GPU, and standard output kept
     // for the protocol alone. The engine's log goes to standard error,
     // which the agent's client shows; not to a file, where every agent
@@ -86,6 +101,11 @@ fn main() -> Result<(), slint::PlatformError> {
             log::error!("smoke: could not start: {error}");
         }),
         // Answered above, before the log was opened.
-        Launch::Version | Launch::Schema | Launch::WhisperCpu | Launch::Mcp(_) => Ok(()),
+        Launch::Version
+        | Launch::Schema
+        | Launch::WhisperCpu
+        | Launch::Mcp(_)
+        | Launch::AutoEdit(_)
+        | Launch::AutoTools(_) => Ok(()),
     }
 }

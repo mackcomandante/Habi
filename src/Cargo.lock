@@ -2405,6 +2405,7 @@ dependencies = [
  "block2 0.6.2",
  "dirs",
  "habi-api",
+ "habi-auto",
  "habi-core",
  "habi-effects",
  "habi-export",
@@ -2464,6 +2465,22 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "habi-auto"
+version = "0.2.9"
+dependencies = [
+ "base64 0.22.1",
+ "habi-api",
+ "habi-host",
+ "habi-mcp",
+ "habi-media",
+ "habi-speech",
+ "log",
+ "serde_json",
+ "tempfile",
+ "ureq 2.12.1",
 ]
 
 [[package]]

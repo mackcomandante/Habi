@@ -103,6 +103,14 @@ export struct SettingsData {
     server-token: string,
     /// "Listening on 127.0.0.1:7420 · 1 connected", "Off", or why not
     server-status: string,
+    /// The AI page: the models an auto edit runs on.
+    ai-claude-code-model: string,
+    ai-anthropic-key: string,
+    ai-anthropic-model: string,
+    ai-openai-base-url: string,
+    ai-openai-key: string,
+    ai-openai-model: string,
+    ai-flux: string,
     /// 0 off, 1 listening, 2 could not start: the status line's dot
     server-state: int,
     /// the address is this computer's alone (loopback): no warning
@@ -677,6 +685,8 @@ export component SettingsDialog inherits Modal {
     callback server-host-edited(text: string);
     callback server-port-edited(port: int);
     callback server-token-edited(text: string);
+    /// One of the AI page's fields, by its name in `AiPrefs`.
+    callback ai-edited(field: string, text: string);
     /// A fresh random token, in place of whatever is there.
     callback server-token-generated();
     /// the Version page: look for the releases, pick one, put it in place
@@ -734,6 +744,7 @@ export component SettingsDialog inherits Modal {
         {label: I18n.t("common.transcriber"), glyph: Glyph.waveform, page: 2, desk: false},
         {label: I18n.t("common.speech"), glyph: Glyph.music, page: 3, desk: false},
         {label: I18n.t("settings.automation"), glyph: Glyph.lock, page: 4, desk: true},
+        {label: I18n.t("settings.ai"), glyph: Glyph.wand, page: 8, desk: true},
         {label: I18n.t("settings.version"), glyph: Glyph.tag, page: 6, desk: true},
         {label: I18n.t("settings.about"), glyph: Glyph.sparkle, page: 5, desk: false},
     ];
@@ -1318,6 +1329,110 @@ export component SettingsDialog inherits Modal {
             // the address and the token are there for the one who is
             // putting a script on another machine, and the page says
             // plainly when the address it is given reaches past this one.
+            // The AI page: the models an auto edit can run on. One
+            // callback for every field, named as `AiPrefs` names it.
+            if root.data.tab == 8 && !root.phone: VerticalLayout {
+                DialogSection {
+                    ruled: false;
+                    first: true;
+                    title: I18n.t("autoEdit.providerClaudeCode");
+                    hint: I18n.t("settings.aiClaudeCodeHint");
+                    Rectangle {
+                        min-height: 28px;
+                        max-height: 28px;
+                        Field {
+                            value: root.data.ai-claude-code-model;
+                            placeholder: I18n.t("settings.aiDefaultModel");
+                            technical: true;
+                            edited(text) => { root.ai-edited("claudeCodeModel", text); }
+                        }
+                    }
+                }
+                DialogSection {
+                    ruled: false;
+                    title: I18n.t("autoEdit.providerClaudeApi");
+                    hint: I18n.t("settings.aiClaudeApiHint");
+                    VerticalLayout {
+                        spacing: 6px;
+                        Rectangle {
+                            min-height: 28px;
+                            max-height: 28px;
+                            Field {
+                                value: root.data.ai-anthropic-key;
+                                placeholder: I18n.t("settings.aiKey");
+                                technical: true;
+                                secret: true;
+                                edited(text) => { root.ai-edited("anthropicKey", text); }
+                            }
+                        }
+                        Rectangle {
+                            min-height: 28px;
+                            max-height: 28px;
+                            Field {
+                                value: root.data.ai-anthropic-model;
+                                placeholder: "claude-opus-5-5";
+                                technical: true;
+                                edited(text) => { root.ai-edited("anthropicModel", text); }
+                            }
+                        }
+                    }
+                }
+                DialogSection {
+                    ruled: false;
+                    title: I18n.t("autoEdit.providerOther");
+                    hint: I18n.t("settings.aiOtherHint");
+                    VerticalLayout {
+                        spacing: 6px;
+                        Rectangle {
+                            min-height: 28px;
+                            max-height: 28px;
+                            Field {
+                                value: root.data.ai-openai-base-url;
+                                placeholder: "http://127.0.0.1:20128/v1";
+                                technical: true;
+                                edited(text) => { root.ai-edited("openaiBaseUrl", text); }
+                            }
+                        }
+                        Rectangle {
+                            min-height: 28px;
+                            max-height: 28px;
+                            Field {
+                                value: root.data.ai-openai-key;
+                                placeholder: I18n.t("settings.aiKey");
+                                technical: true;
+                                secret: true;
+                                edited(text) => { root.ai-edited("openaiKey", text); }
+                            }
+                        }
+                        Rectangle {
+                            min-height: 28px;
+                            max-height: 28px;
+                            Field {
+                                value: root.data.ai-openai-model;
+                                placeholder: I18n.t("settings.aiModel");
+                                technical: true;
+                                edited(text) => { root.ai-edited("openaiModel", text); }
+                            }
+                        }
+                    }
+                }
+                DialogSection {
+                    ruled: false;
+                    title: I18n.t("settings.aiPictures");
+                    hint: I18n.t("settings.aiPicturesHint");
+                    Rectangle {
+                        min-height: 28px;
+                        max-height: 28px;
+                        Field {
+                            value: root.data.ai-flux;
+                            placeholder: "~/.venvs/mflux";
+                            technical: true;
+                            edited(text) => { root.ai-edited("flux", text); }
+                        }
+                    }
+                }
+            }
+
             if root.data.tab == 4 && !root.phone: VerticalLayout {
                 DialogSection {
                     ruled: false;

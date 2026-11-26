@@ -421,6 +421,11 @@ impl Studio {
                 pane.update(msg, self);
                 self.voiceover = pane;
             }
+            crate::panes::Msg::AutoEdit(msg) => {
+                let mut pane = std::mem::take(&mut self.auto_edit);
+                pane.update(msg, self);
+                self.auto_edit = pane;
+            }
             crate::panes::Msg::Sounds(msg) => {
                 let mut pane = std::mem::take(&mut self.sounds);
                 pane.update(msg, self);

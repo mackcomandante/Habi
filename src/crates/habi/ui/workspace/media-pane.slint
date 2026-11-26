@@ -14,6 +14,7 @@ import { Wave } from "../primitives/wave.slint";
 import { ContextMenu, MenuItemData } from "../primitives/context-menu.slint";
 import { SourcePreview } from "source-preview.slint";
 import { Sounds, SoundList, VoiceList } from "audio-page.slint";
+import { AutoEditPage } from "auto-edit-page.slint";
 import { CaptionsForm, CaptionsSheetData } from "../dialogs/captions.slint";
 
 export { SourcePreview }
@@ -2003,6 +2004,13 @@ export component MediaPane inherits Rectangle {
                             current: root.tab == 0;
                             clicked => { root.tab = 0; }
                         }
+                        // Beside Media, where the footage it edits is.
+                        LibraryTab {
+                            glyph: Glyph.wand;
+                            label: I18n.t("autoEdit.tab");
+                            current: root.tab == 9;
+                            clicked => { root.tab = 9; }
+                        }
                         // Beside Media: the page
                         // number is the last one handed out, not the place.
                         LibraryTab {
@@ -2297,6 +2305,15 @@ export component MediaPane inherits Rectangle {
                     // Stickers: the one shelf there is, Shapes, so its row
                     // is always the current one. Pictures and animated
                     // stickers are shelves for another day.
+                    if root.tab == 9: VerticalLayout {
+                        spacing: 1px;
+                        CategoryRow {
+                            height: 24px;
+                            label: I18n.t("autoEdit.tab");
+                            current: true;
+                        }
+                    }
+
                     if root.tab == 2: VerticalLayout {
                         spacing: 1px;
                         CategoryHeading {
@@ -2700,6 +2717,10 @@ export component MediaPane inherits Rectangle {
                         applied(id) => { root.add-text(id); }
                     }
                 }
+
+                // Auto edit: footage and instructions in, a new edited
+                // project out. See auto-edit-page.slint.
+                if root.tab == 9: AutoEditPage { }
 
                 // The figures. Each card is one shape, placed at the
                 // playhead on a click or dragged onto a lane.

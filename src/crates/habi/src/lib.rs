@@ -1535,6 +1535,39 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
         state.close_source();
     }));
 
+    // ── the library's Auto edit page ──
+    {
+        use panes::auto_edit::AutoEditMsg;
+        let page = app.global::<AutoEdit>();
+        page.on_add_files(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::AddFiles));
+        }));
+        page.on_remove_file(on_window!(|state, index: i32| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Remove(index.max(0) as usize)));
+        }));
+        page.on_use_project_changed(on_window!(|state, on: bool| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::UseProject(on)));
+        }));
+        page.on_provider_changed(on_window!(|state, index: i32| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Provider(index.max(0) as usize)));
+        }));
+        page.on_instructions_edited(on_window!(|state, text: SharedString| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Instructions(text.to_string())));
+        }));
+        page.on_run(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Run));
+        }));
+        page.on_cancel(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Cancel));
+        }));
+        page.on_open_result(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::OpenResult));
+        }));
+        page.on_open_settings(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::OpenSettings));
+        }));
+    }
+
     // ── the library's Audio page ──
     {
         let sounds = app.global::<Sounds>();
@@ -2195,6 +2228,14 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     app.on_settings_server_port_edited(on_window!(|state, port: i32| {
         state.handle(Msg::Settings(SettingsMsg::ServerPortEdited(port)));
     }));
+    app.on_settings_ai_edited(on_window!(
+        |state, field: SharedString, text: SharedString| {
+            state.handle(Msg::Settings(SettingsMsg::AiEdited(
+                field.to_string(),
+                text.to_string(),
+            )));
+        }
+    ));
     app.on_settings_server_token_edited(on_window!(|state, text: SharedString| {
         state.handle(Msg::Settings(SettingsMsg::ServerTokenEdited(
             text.to_string(),

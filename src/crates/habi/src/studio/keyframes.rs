@@ -1838,6 +1838,7 @@ impl Studio {
         sync(&models.voices_builtin, builtin);
         sync(&models.voice_styles, styles);
         app.global::<crate::ui::Sounds>().set_voices_ready(ready);
+        self.auto_edit.publish(app, self);
         self.publish_source(app);
         sync(&models.voiceover_devices, self.voiceover.device_rows());
         app.set_voiceover(self.voiceover.data(self));

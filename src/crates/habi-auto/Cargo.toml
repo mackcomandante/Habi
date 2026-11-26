@@ -1,0 +1,30 @@
+[package]
+name = "habi-auto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Auto edit: Habi's media read for an AI model, the model given Habi's editing tools, and the run that turns raw media and instructions into an edited project."
+
+[dependencies]
+# The editing tools, called in this process, and their schemas.
+habi-mcp.workspace = true
+habi-api = { workspace = true, features = ["schema"] }
+# Projects, app folders, the sound library and the network.
+habi-host.workspace = true
+# Probes, frames and waveform peaks.
+habi-media.workspace = true
+# Whisper, for what each clip says.
+habi-speech.workspace = true
+serde_json.workspace = true
+# Model APIs speak HTTPS; habi-host's network settings come with it.
+ureq = "2"
+# Frames go to a model as base64 images.
+base64 = "0.22"
+log = "0.4"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

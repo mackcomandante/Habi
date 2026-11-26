@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Exoasia Innovation Hub
+
+import { I18n } from "../i18n.slint";
+import { Theme, Glyph, Icon } from "../primitives/primitives.slint";
+import { Button } from "../primitives/modal.slint";
+import { Select } from "../primitives/select.slint";
+import { SwitchRow } from "../inspector/controls.slint";
+
+// The library's Auto edit page: the footage, what the edit should be,
+// which model does it, and the run's progress. The run itself is the
+// window's; the page shows it and asks for it, through one global, the
+// way the Audio page does.
+
+export struct AutoEditFile {
+    name: string,
+    detail: string,
+}
+
+export global AutoEdit {
+    /// The files added on this page.
+    in property <[AutoEditFile]> files;
+    /// The project's own media is used as well.
+    in property <bool> use-project;
+    /// How many files the project has, for the switch's words.
+    in property <int> project-count;
+    /// The models to choose from, as the person reads them.
+    in property <[string]> providers;
+    in property <int> provider;
+    /// What the person asked for, kept across runs.
+    in property <string> instructions;
+    in property <bool> running;
+    /// The run's progress, newest last.
+    in property <[string]> log;
+    /// The run's ending: what it made, or why it stopped.
+    in property <string> status;
+    in property <bool> failed;
+    /// A run finished and made a project.
+    in property <bool> has-result;
+
+    callback add-files();
+    callback remove-file(index: int);
+    callback use-project-changed(on: bool);
+    callback provider-changed(index: int);
+    callback instructions-edited(text: string);
+    callback run();
+    callback cancel();
+    callback open-result();
+    callback open-settings();
+}
+
+component FileRow inherits Rectangle {
+    in property <AutoEditFile> file;
+    in property <bool> removable;
+    callback remove();
+
+    height: 30px;
+    border-radius: Theme.r-xs;
+    background: touch.has-hover ? Theme.field-hover : Theme.field;
+
+    touch := TouchArea { }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 4px;
+        spacing: 6px;
+        alignment: stretch;
+
+        Icon {
+            y: (parent.height - self.height) / 2;
+            glyph: Glyph.film;
+            size: 13px;
+            tint: Theme.fg-muted;
+        }
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.file.name;
+            color: Theme.fg;
+            font-size: Theme.fs-sm;
+            overflow: elide;
+        }
+        Text {
+            vertical-alignment: center;
+            text: root.file.detail;
+            color: Theme.fg-muted;
+            font-size: Theme.fs-sm;
+        }
+        if root.removable: Button {
+            y: (parent.height - self.height) / 2;
+            glyph: Glyph.close;
+            ghost: true;
+            square: true;
+            clicked => { root.remove(); }
+        }
+    }
+}
+
+export component AutoEditPage inherits VerticalLayout {
+    padding: 8px;
+    spacing: 10px;
+
+    Text {
+        text: I18n.t("autoEdit.hint");
+        color: Theme.fg-muted;
+        font-size: Theme.fs-sm;
+        wrap: word-wrap;
+    }
+
+    // The footage.
+    Button {
+        label: I18n.t("autoEdit.addFiles");
+        glyph: Glyph.import;
+        block: true;
+        enabled: !AutoEdit.running;
+        clicked => { AutoEdit.add-files(); }
+    }
+    for file[index] in AutoEdit.files: FileRow {
+        file: file;
+        removable: !AutoEdit.running;
+        remove => { AutoEdit.remove-file(index); }
+    }
+    if AutoEdit.project-count > 0: SwitchRow {
+        label: I18n.t1("autoEdit.useProject", "\{AutoEdit.project-count}");
+        checked: AutoEdit.use-project;
+        toggled(on) => { AutoEdit.use-project-changed(on); }
+    }
+
+    // What the edit should be.
+    Text {
+        text: I18n.t("autoEdit.instructions");
+        color: Theme.fg;
+        font-size: Theme.fs-sm;
+        font-weight: Theme.weight-title;
+    }
+    Rectangle {
+        height: 130px;
+        border-radius: Theme.r;
+        background: Theme.well;
+        border-width: 1px;
+        border-color: brief.has-focus ? Theme.accent : Theme.line;
+        clip: true;
+
+        brief := TextInput {
+            x: 10px;
+            y: 8px;
+            width: parent.width - 20px;
+            height: parent.height - 16px;
+            enabled: !AutoEdit.running;
+            text: AutoEdit.instructions;
+            color: Theme.fg;
+            font-size: Theme.fs-input;
+            single-line: false;
+            wrap: word-wrap;
+            selection-background-color: Theme.accent;
+            selection-foreground-color: Theme.on-accent;
+            edited => { AutoEdit.instructions-edited(self.text); }
+        }
+        if brief.text == "" && !brief.has-focus: Text {
+            x: 10px;
+            y: 8px;
+            width: parent.width - 20px;
+            text: I18n.t("autoEdit.placeholder");
+            color: Theme.fg-dim;
+            font-size: Theme.fs-input;
+            wrap: word-wrap;
+        }
+    }
+
+    // Which model edits.
+    HorizontalLayout {
+        spacing: 6px;
+        Select {
+            horizontal-stretch: 1;
+            enabled: !AutoEdit.running;
+            options: AutoEdit.providers;
+            current: AutoEdit.provider;
+            changed(index) => { AutoEdit.provider-changed(index); }
+        }
+        Button {
+            glyph: Glyph.settings;
+            square: true;
+            ghost: true;
+            clicked => { AutoEdit.open-settings(); }
+        }
+    }
+
+    if !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.run");
+        glyph: Glyph.wand;
+        primary: true;
+        block: true;
+        large: true;
+        enabled: AutoEdit.instructions != "" && (AutoEdit.files.length > 0 || AutoEdit.use-project);
+        clicked => { AutoEdit.run(); }
+    }
+    if AutoEdit.running: Button {
+        label: I18n.t("common.cancel");
+        block: true;
+        clicked => { AutoEdit.cancel(); }
+    }
+
+    // The run: its newest lines, and how it ended.
+    if AutoEdit.log.length > 0: Rectangle {
+        border-radius: Theme.r;
+        background: Theme.field;
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 4px;
+            for line in AutoEdit.log: Text {
+                text: line;
+                color: Theme.fg-muted;
+                font-size: Theme.fs-sm;
+                wrap: word-wrap;
+            }
+        }
+    }
+    if AutoEdit.status != "": Text {
+        text: AutoEdit.status;
+        color: AutoEdit.failed ? Theme.danger : Theme.fg;
+        font-size: Theme.fs-sm;
+        wrap: word-wrap;
+    }
+    if AutoEdit.has-result && !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.openResult");
+        glyph: Glyph.film;
+        block: true;
+        clicked => { AutoEdit.open-result(); }
+    }
+}

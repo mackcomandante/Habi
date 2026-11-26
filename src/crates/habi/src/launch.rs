@@ -6,7 +6,7 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: habi [--project <PROJECT_DIRECTORY> | --software | --mcp [auto|window|headless] | --schema | --version | --smoke | --whisper-cpu]";
+const USAGE: &str = "usage: habi [--project <PROJECT_DIRECTORY> | --software | --mcp [auto|window|headless] | --auto-edit --instructions <TEXT> [OPTIONS] <FILES>... | --auto-tools <FOLDER> | --schema | --version | --smoke | --whisper-cpu]";
 
 /// What one run of the binary was asked to do.
 #[derive(Debug, PartialEq, Eq)]
@@ -45,6 +45,10 @@ pub enum Launch {
     /// instruction the CPU lacks would crash here, not at somebody's first
     /// transcription (#388).
     WhisperCpu,
+    /// An auto edit run from the command line, with its own arguments.
+    AutoEdit(Vec<String>),
+    /// The auto edit's asset tools as an MCP server, for a run's folder.
+    AutoTools(PathBuf),
 }
 
 /// No arguments preserves the launch screen; a project names its directory.
@@ -72,6 +76,20 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Launch, String>
                     .ok_or_else(|| format!("--mcp takes auto, window or headless\n{USAGE}"))?,
             )),
         }
+    } else if option == "--auto-edit" {
+        let rest = args
+            .map(|arg| {
+                arg.into_string()
+                    .map_err(|_| "an argument is not text".to_owned())
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        return Ok(Launch::AutoEdit(rest));
+    } else if option == "--auto-tools" {
+        let folder = args
+            .next()
+            .filter(|folder| !folder.is_empty())
+            .ok_or_else(|| "--auto-tools requires the run's folder".to_string())?;
+        Launch::AutoTools(PathBuf::from(folder))
     } else if option == "--project" {
         let path = args
             .next()

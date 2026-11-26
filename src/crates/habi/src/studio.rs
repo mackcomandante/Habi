@@ -1068,12 +1068,7 @@ pub struct Studio {
     /// included - and the revision and output size it was made at. Shared
     /// with the monitor by pointer, so it can keep its plan for as long as
     /// the list is the same one.
-    flat: Option<(
-        u64,
-        u32,
-        u32,
-        std::sync::Arc<Vec<habi_export::ExportClip>>,
-    )>,
+    flat: Option<(u64, u32, u32, std::sync::Arc<Vec<habi_export::ExportClip>>)>,
     /// An inspector commit waiting to land: a knob being dragged commits
     /// on every move, and each commit was a command, an undo of the last,
     /// a rebuild of the mix and a full publish. The commit is held until
@@ -1147,6 +1142,8 @@ pub struct Studio {
     pub speech: crate::panes::speech::SpeechPane,
     /// The library's Audio page: the user's own sounds.
     pub sounds: crate::panes::sounds::SoundsPane,
+    /// The library's Auto edit page.
+    pub auto_edit: crate::panes::auto_edit::AutoEditPane,
     /// A file from the library lent the monitor and the speakers; see
     /// `crate::source`.
     pub source: Option<crate::source::Source>,
@@ -2681,6 +2678,7 @@ impl Studio {
             captions: crate::panes::captions::CaptionsPane::default(),
             speech: crate::panes::speech::SpeechPane::with_saved(&host.dirs),
             sounds: crate::panes::sounds::SoundsPane::open(&host.dirs),
+            auto_edit: Default::default(),
             source: None,
             meters: crate::meters::MeterFeed::default(),
             voiceover: crate::panes::voiceover::VoiceoverPane::default(),

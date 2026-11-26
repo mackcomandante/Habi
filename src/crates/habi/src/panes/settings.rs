@@ -31,6 +31,9 @@ use crate::prefs;
 use crate::studio::Studio;
 use crate::ui::{ModelData, SettingsData, ShortcutData};
 
+/// The AI page, by its number in the sheet's page list.
+pub const AI_PAGE: i32 = 8;
+
 /// Everything that can happen to the settings sheet.
 #[derive(Clone, Debug)]
 pub enum SettingsMsg {
@@ -74,6 +77,8 @@ pub enum SettingsMsg {
     ServerPortEdited(i32),
     ServerTokenEdited(String),
     ServerTokenGenerated,
+    /// One of the AI page's fields, by its name in `AiPrefs`, and its text.
+    AiEdited(String, String),
     /// Make this the model the engine uses.
     ModelActivated(String),
     ModelDownload(String),
@@ -192,8 +197,7 @@ impl ModelState {
 /// whichever list it is on; `None` for one that cannot be installed from
 /// a single file.
 fn model_sources(id: &str) -> Option<(String, Vec<String>)> {
-    habi_speech::Transcriber::model_sources(id)
-        .or_else(|| habi_speech::Speech::model_sources(id))
+    habi_speech::Transcriber::model_sources(id).or_else(|| habi_speech::Speech::model_sources(id))
 }
 
 /// A failed download, as the row under the model says it.
@@ -440,6 +444,21 @@ impl SettingsPane {
                 studio.prefs.save(&studio.host.dirs);
                 self.apply_server(studio);
             }
+            SettingsMsg::AiEdited(field, text) => {
+                let ai = &mut studio.prefs.ai;
+                let text = text.trim().to_owned();
+                match field.as_str() {
+                    "claudeCodeModel" => ai.claude_code_model = text,
+                    "anthropicKey" => ai.anthropic_key = text,
+                    "anthropicModel" => ai.anthropic_model = text,
+                    "openaiBaseUrl" => ai.openai_base_url = text,
+                    "openaiKey" => ai.openai_key = text,
+                    "openaiModel" => ai.openai_model = text,
+                    "flux" => ai.flux = text,
+                    _ => return,
+                }
+                studio.prefs.save(&studio.host.dirs);
+            }
             SettingsMsg::ServerTokenGenerated => {
                 studio.prefs.server.token = new_token();
                 studio.prefs.save(&studio.host.dirs);
@@ -518,8 +537,7 @@ impl SettingsPane {
                 // The host's account of a failed fetch, when it was the
                 // network or the file and not a cancel or the disk.
                 let failure = result.as_ref().err().and_then(|_| {
-                    model_sources(&id)
-                        .and_then(|(file, _)| habi_host::models::last_failure(&file))
+                    model_sources(&id).and_then(|(file, _)| habi_host::models::last_failure(&file))
                 });
                 if let Some(model) = self.model_mut(&id) {
                     model.fetched = None;
@@ -986,6 +1004,13 @@ impl SettingsPane {
                 _ => studio.prefs.server.token.as_str().into(),
             },
             server_status: self.server_status(studio).into(),
+            ai_claude_code_model: studio.prefs.ai.claude_code_model.as_str().into(),
+            ai_anthropic_key: studio.prefs.ai.anthropic_key.as_str().into(),
+            ai_anthropic_model: studio.prefs.ai.anthropic_model.as_str().into(),
+            ai_openai_base_url: studio.prefs.ai.openai_base_url.as_str().into(),
+            ai_openai_key: studio.prefs.ai.openai_key.as_str().into(),
+            ai_openai_model: studio.prefs.ai.openai_model.as_str().into(),
+            ai_flux: studio.prefs.ai.flux.as_str().into(),
             server_state: match &studio.host.server {
                 Some(_) => 1,
                 None if !self.server_error.is_empty() => 2,
