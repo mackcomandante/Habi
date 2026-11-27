@@ -16,7 +16,7 @@ use crate::host::{on_ui, pick_files_then, spawn};
 use crate::i18n::{t, tf};
 use crate::panes::Msg;
 use crate::studio::Studio;
-use crate::ui::{App, AutoEdit, AutoEditFile};
+use crate::ui::{App, AutoEdit, AutoEditFile, AutoEditStyle};
 
 /// Lines of progress the page keeps: the run's recent steps, not its
 /// whole history, which is in `autoedit/` beside the result.
@@ -47,10 +47,15 @@ pub enum AutoEditMsg {
     OpenResult,
     /// Settings, on the AI page.
     OpenSettings,
+    /// Show the run (-1) or a style group's page.
+    Page(i32),
+    /// Choose a style, or let it go.
+    ToggleStyle(String),
+    /// The style codes, as typed or pasted.
+    Codes(String),
 }
 
 /// The page's state.
-#[derive(Default)]
 pub struct AutoEditPane {
     files: Vec<PathBuf>,
     use_project: bool,
@@ -60,6 +65,28 @@ pub struct AutoEditPane {
     failed: bool,
     cancel: Option<Arc<AtomicBool>>,
     result: Option<PathBuf>,
+    /// The page showing: -1 the run, else a style group.
+    page: i32,
+    /// The style codes as the field shows them; the chosen styles are
+    /// the known codes in it.
+    codes: String,
+}
+
+impl Default for AutoEditPane {
+    fn default() -> Self {
+        Self {
+            files: Vec::new(),
+            use_project: false,
+            instructions: String::new(),
+            log: Vec::new(),
+            status: String::new(),
+            failed: false,
+            cancel: None,
+            result: None,
+            page: -1,
+            codes: String::new(),
+        }
+    }
 }
 
 impl AutoEditPane {
@@ -127,6 +154,20 @@ impl AutoEditPane {
                     Err(error) => studio.notify(&error, true),
                 }
             }
+            AutoEditMsg::Page(page) => {
+                self.page = page.clamp(-1, habi_auto::styles::groups().len() as i32 - 1);
+            }
+            AutoEditMsg::ToggleStyle(code) => {
+                let mut chosen = habi_auto::styles::codes(&self.codes);
+                match chosen.iter().position(|known| *known == code) {
+                    Some(index) => {
+                        chosen.remove(index);
+                    }
+                    None => chosen.push(code),
+                }
+                self.codes = chosen.join(" ");
+            }
+            AutoEditMsg::Codes(text) => self.codes = text,
             AutoEditMsg::OpenSettings => {
                 studio.handle(Msg::Settings(crate::panes::settings::SettingsMsg::Open));
                 studio.handle(Msg::Settings(
@@ -218,6 +259,7 @@ impl AutoEditPane {
         let job = habi_auto::Job {
             files: self.sources(studio),
             instructions: self.instructions.trim().to_owned(),
+            styles: habi_auto::styles::codes(&self.codes),
             location,
             name,
             provider,
@@ -282,5 +324,45 @@ impl AutoEditPane {
         page.set_status(self.status.as_str().into());
         page.set_failed(self.failed);
         page.set_has_result(self.result.is_some());
+        self.publish_styles(&page);
+    }
+
+    /// The style groups, and the styles of the one showing.
+    fn publish_styles(&self, page: &AutoEdit) {
+        use habi_auto::styles;
+        let chosen = styles::codes(&self.codes);
+        let groups: Vec<SharedString> = styles::groups()
+            .iter()
+            .map(|group| group.name.as_str().into())
+            .collect();
+        let counts: Vec<i32> = (0..groups.len())
+            .map(|group| {
+                chosen
+                    .iter()
+                    .filter(|code| styles::find(code).is_some_and(|style| style.group == group))
+                    .count() as i32
+            })
+            .collect();
+        let shown: Vec<AutoEditStyle> = styles::all()
+            .iter()
+            .filter(|style| style.group as i32 == self.page)
+            .map(|style| AutoEditStyle {
+                code: style.code.as_str().into(),
+                name: style.name.as_str().into(),
+                description: style.description.as_str().into(),
+                chosen: chosen.contains(&style.code),
+            })
+            .collect();
+        let note = usize::try_from(self.page)
+            .ok()
+            .and_then(|group| styles::groups().get(group))
+            .map(|group| group.note.as_str())
+            .unwrap_or_default();
+        page.set_style_groups(ModelRc::new(VecModel::from(groups)));
+        page.set_style_counts(ModelRc::new(VecModel::from(counts)));
+        page.set_page(self.page);
+        page.set_style_note(note.into());
+        page.set_styles(ModelRc::new(VecModel::from(shown)));
+        page.set_codes(self.codes.as_str().into());
     }
 }

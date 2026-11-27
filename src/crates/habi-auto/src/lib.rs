@@ -16,6 +16,7 @@ pub mod brief;
 pub mod claude_code;
 pub mod mcp;
 pub mod prompt;
+pub mod styles;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -44,6 +45,8 @@ pub struct Job {
     pub files: Vec<PathBuf>,
     /// What the person wants.
     pub instructions: String,
+    /// The Brand Nat style codes to use; empty lets the model pick.
+    pub styles: Vec<String>,
     /// The folder the new project goes in.
     pub location: PathBuf,
     /// The new project's name; a number follows when it is taken.
@@ -98,7 +101,12 @@ pub fn run(
     let project = create_project(job)?;
     let folder = project.join("autoedit");
     let brief = brief::write(&job.files, &folder, dirs, progress)?;
-    let task = prompt::task(&job.instructions, &project.display().to_string(), &brief);
+    let task = prompt::task(
+        &job.instructions,
+        &project.display().to_string(),
+        &job.styles,
+        &brief,
+    );
     let pictures = frame_paths(&brief);
 
     progress("Editing".to_owned());
@@ -158,7 +166,8 @@ pub fn run(
 /// `--instructions <TEXT>` (required), `--provider claude-code|anthropic|openai`
 /// (claude-code by default), `--model <ID>`, `--base-url <URL>` for
 /// openai, `--out <FOLDER>` (beside the first file by default), `--name
-/// <NAME>`, `--flux <VENV>`, then the files. The API key comes from
+/// <NAME>`, `--flux <VENV>`, `--styles "H10 C9 L4"` (Brand Nat codes; the
+/// model picks when left out), then the files. The API key comes from
 /// `HABI_AI_KEY`, or `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`.
 pub fn cli(args: &[String], exe: PathBuf) -> Result<(), String> {
     let mut options = std::collections::HashMap::new();
@@ -224,6 +233,7 @@ pub fn cli(args: &[String], exe: PathBuf) -> Result<(), String> {
     let job = Job {
         files,
         instructions: option("instructions"),
+        styles: styles::codes(&option("styles")),
         location,
         name: options
             .get("name")
@@ -307,6 +317,7 @@ mod tests {
         let job = Job {
             files: vec![],
             instructions: "a reel".into(),
+            styles: vec![],
             location: scratch.path().to_owned(),
             name: "Auto edit".into(),
             provider: Provider::ClaudeCode {

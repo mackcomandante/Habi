@@ -14,7 +14,7 @@ import { Wave } from "../primitives/wave.slint";
 import { ContextMenu, MenuItemData } from "../primitives/context-menu.slint";
 import { SourcePreview } from "source-preview.slint";
 import { Sounds, SoundList, VoiceList } from "audio-page.slint";
-import { AutoEditPage } from "auto-edit-page.slint";
+import { AutoEdit, AutoEditPage, AutoEditStyles } from "auto-edit-page.slint";
 import { CaptionsForm, CaptionsSheetData } from "../dialogs/captions.slint";
 
 export { SourcePreview }
@@ -1886,6 +1886,7 @@ export component MediaPane inherits Rectangle {
     property <bool> generated-open: true;
     property <bool> text-open: true;
     property <bool> captions-open: true;
+    property <bool> styles-open: true;
     /// 0 = Styles, 1 = Languages, 2 = Captions
     property <int> text-category;
     property <bool> stickers-open: true;
@@ -2305,12 +2306,30 @@ export component MediaPane inherits Rectangle {
                     // Stickers: the one shelf there is, Shapes, so its row
                     // is always the current one. Pictures and animated
                     // stickers are shelves for another day.
+                    // Auto edit: the run, then the Brand Nat style groups.
                     if root.tab == 9: VerticalLayout {
                         spacing: 1px;
                         CategoryRow {
                             height: 24px;
                             label: I18n.t("autoEdit.tab");
-                            current: true;
+                            current: AutoEdit.page < 0;
+                            clicked => { AutoEdit.page-changed(-1); }
+                        }
+                        CategoryHeading {
+                            height: 26px;
+                            title: I18n.t("autoEdit.styles");
+                            open: root.styles-open;
+                            toggled => { root.styles-open = !root.styles-open; }
+                        }
+                        if root.styles-open: VerticalLayout {
+                            spacing: 1px;
+                            for name[index] in AutoEdit.style-groups: CategoryRow {
+                                height: 24px;
+                                label: name;
+                                count: AutoEdit.style-counts[index];
+                                current: AutoEdit.page == index;
+                                clicked => { AutoEdit.page-changed(index); }
+                            }
                         }
                     }
 
@@ -2720,7 +2739,8 @@ export component MediaPane inherits Rectangle {
 
                 // Auto edit: footage and instructions in, a new edited
                 // project out. See auto-edit-page.slint.
-                if root.tab == 9: AutoEditPage { }
+                if root.tab == 9 && AutoEdit.page < 0: AutoEditPage { }
+                if root.tab == 9 && AutoEdit.page >= 0: AutoEditStyles { }
 
                 // The figures. Each card is one shape, placed at the
                 // playhead on a click or dragged onto a lane.

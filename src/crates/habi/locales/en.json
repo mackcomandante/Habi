@@ -1040,5 +1040,8 @@
   "voices.styles": "Styles",
   "voices.stylesHint": "A style is a voice with effects on it. Pick one to write in it: the effects go on the speech clip, where you can change them.",
   "voices.voices": "Voices",
-  "voices.yours": "Your voices"
+  "voices.yours": "Your voices",
+  "autoEdit.styles": "Styles",
+  "autoEdit.stylesPlaceholder": "Style codes, for example H10 C9 L4 M1 S3",
+  "autoEdit.stylesHint": "Choose styles under Styles on the left, or paste codes from the Brand Nat Style Guide. Leave it empty and Habi picks 4 to 6 that fit."
 }

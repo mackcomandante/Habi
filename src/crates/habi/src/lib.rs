@@ -1566,6 +1566,15 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
         page.on_open_settings(on_window!(|state| {
             state.handle(Msg::AutoEdit(AutoEditMsg::OpenSettings));
         }));
+        page.on_page_changed(on_window!(|state, page: i32| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Page(page)));
+        }));
+        page.on_style_toggled(on_window!(|state, code: SharedString| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::ToggleStyle(code.to_string())));
+        }));
+        page.on_codes_edited(on_window!(|state, text: SharedString| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Codes(text.to_string())));
+        }));
     }
 
     // ── the library's Audio page ──

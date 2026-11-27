@@ -41,16 +41,28 @@ the story, which lines to keep, what goes over them, the length asked for.
 5. Finish with a short plain-English summary: the length, the structure, what music and graphics \
 went in, and anything you could not do.
 
+House style (always, whichever styles are used): never put a caption, title or graphic over a \
+face from the eyes to the chin; in a vertical frame keep every word inside the Reels and TikTok \
+safe zone (clear of the top 11%, the bottom 23%, 2% each side, and the right 5% from two thirds \
+down); 5 to 6 styles for the whole video, the same job getting the same treatment every time, \
+with breathers of plain footage between; proper capitals and short lines; sound sits under the \
+voice and effects are never louder than speech; no flash, shake or light-leak transitions unless \
+a chosen style uses them. Some styles need what Habi's tools cannot make (a cut-out of the \
+person, screen recordings, app animations): get as close as titles, keyframes, effects and \
+layout allow, and say in the summary what was approximated.
+
 Rules: work only in the project you were given; never create, open or export other projects. \
 Every path you pass is a full path. If a tool returns an error, read it and correct the call \
 instead of repeating it. Keep going until the edit is complete; do not stop to ask questions.";
 
 /// The first message: the job, the project, and the brief.
-pub fn task(instructions: &str, project: &str, brief: &Value) -> String {
+pub fn task(instructions: &str, project: &str, styles: &[String], brief: &Value) -> String {
     let brief = serde_json::to_string_pretty(brief).unwrap_or_default();
+    let styles = crate::styles::brief(styles);
     format!(
         "The project to edit: {project}\n\n\
          What the user wants:\n{instructions}\n\n\
+         Styles:\n{styles}\n\n\
          The brief of the footage:\n{brief}"
     )
 }
@@ -64,10 +76,14 @@ mod tests {
         let task = task(
             "A 30 second reel",
             "/p/Edit",
+            &["X1".to_owned()],
             &serde_json::json!({ "files": [{ "name": "a.mp4" }] }),
         );
         assert!(
-            task.contains("/p/Edit") && task.contains("A 30 second reel") && task.contains("a.mp4")
+            task.contains("/p/Edit")
+                && task.contains("A 30 second reel")
+                && task.contains("a.mp4")
+                && task.contains("X1 Orbit")
         );
     }
 }
