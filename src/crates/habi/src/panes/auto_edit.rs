@@ -136,6 +136,8 @@ impl AutoEditPane {
                         };
                         self.result = Some(outcome.project);
                         studio.notify(&t("autoEdit.done"), false);
+                        // The edit is what the person waited for: show it.
+                        self.update(AutoEditMsg::OpenResult, studio);
                     }
                     Err(error) => {
                         self.failed = true;
