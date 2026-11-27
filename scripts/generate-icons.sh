@@ -6,7 +6,7 @@
 #
 # Defaults:
 #   source     assets/habi_logo_512.png
-#              (a 512px render of assets/habi/habi_icon.svg)
+#              (a 512px render of assets/habi/habi_icon_1024.png)
 #   output-dir assets/icons
 #
 # Uses sips on macOS, ImageMagick (magick/convert) elsewhere.
