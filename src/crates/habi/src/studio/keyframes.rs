@@ -2120,7 +2120,6 @@ impl Studio {
     /// it read as a property of the cut. Auto is the file's tag, and the
     /// codec's convention where there is none; see
     /// `habi_media::ColorRange::implied`.
-    /// upstream #103
     fn media_menu(&self, id: &str) -> Vec<MenuItemData> {
         let Some(item) = self.project().media_by_id(id) else {
             return Vec::new();

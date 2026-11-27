@@ -900,7 +900,7 @@ fn draws(face: &ttf_parser::Face<'_>, ch: char) -> Option<Draw> {
 /// face simple enough to follow - solid fills over outlines, which is all
 /// a layered emoji face needs. A monochrome strike is not one; that is
 /// the outline's job, done better. An `SVG` document would want another
-/// renderer whole, and stays out. upstream #276
+/// renderer whole, and stays out.
 fn own_colours(face: &ttf_parser::Face<'_>, glyph: ttf_parser::GlyphId) -> bool {
     if let Some(image) = face.glyph_raster_image(glyph, u16::MAX)
         && matches!(
@@ -1020,7 +1020,7 @@ struct Line {
 /// A glyph that colours itself, in pen space at its line's origin: an
 /// emoji, or a layered `COLR` face's glyphs. Drawn after the words, with
 /// no shadow and no outline of their own - they are pictures, and a box
-/// around them would be a box. upstream #276
+/// around them would be a box.
 enum Mark {
     /// The font's own bitmap, decoded, at its box: left edge, top edge,
     /// and size in pixels.
@@ -1992,7 +1992,6 @@ fn paint(
     // layered face's paints - over the words: their colours are their
     // own, so the fill cannot have them. No shadow and no outline round
     // them either; they are pictures, and a box would be a box.
-    // upstream #276
     for (row, line) in lines.iter().enumerate() {
         if line.marks.is_empty() {
             continue;
@@ -2440,7 +2439,7 @@ mod tests {
         (top, bottom)
     }
 
-    // ── the box: upstream #119 ──
+    // ── the box: ──
 
     /// A box sized by the style is exactly that size, plate and all, and
     /// the words sit centred inside it.
@@ -2997,7 +2996,7 @@ mod tests {
         assert!(plated.block_height > one.block_height);
     }
 
-    // ── colour emoji: upstream #276 ──
+    // ── colour emoji: ──
 
     /// The solid pixels whose colour passes: the words are white and
     /// their shadow and outline grey, so anything that passes is a

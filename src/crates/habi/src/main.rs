@@ -82,7 +82,6 @@ fn main() -> Result<(), slint::PlatformError> {
     habi::open_logging(None);
     // A failure here is the one this binary would otherwise swallow: with
     // no console, the runtime's "Error: ..." on standard error is lost.
-    // upstream #135
     let launch = launch
         .map_err(slint::PlatformError::Other)
         .inspect_err(habi::report_startup_failure)?;

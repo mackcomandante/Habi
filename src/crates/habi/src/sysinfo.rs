@@ -93,7 +93,6 @@ pub fn system_facts() -> Vec<(String, String)> {
         // The adapter the window and the monitor draw on, and whether it is
         // a GPU at all. A machine that fell back to WARP looks like any
         // other in the window, and the difference was the whole story of
-        // upstream #135
         (
             t("sysinfo.graphics"),
             crate::gpu::adapter_description().unwrap_or("none").into(),

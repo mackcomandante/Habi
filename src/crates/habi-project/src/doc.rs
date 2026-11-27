@@ -163,32 +163,7 @@ fn migrate(document: &Value) -> Option<Map<String, Value>> {
     for migration in MIGRATIONS {
         (migration.apply)(&mut document);
     }
-    for value in document.values_mut() {
-        rename_packages(value);
-    }
     Some(document)
-}
-
-/// Links to the built-in effects, transitions and treatments under the
-/// app's earlier name, `concat.`, read under its own, `habi.`: every
-/// package id in a document is an `id` field, and nothing else the
-/// document holds is spelled that way (clips are `c1`, media `m1`).
-fn rename_packages(value: &mut Value) {
-    match value {
-        Value::Object(fields) => {
-            for (key, field) in fields.iter_mut() {
-                if key == "id"
-                    && let Some(rest) = field.as_str().and_then(|id| id.strip_prefix("concat."))
-                {
-                    *field = Value::String(format!("habi.{rest}"));
-                } else {
-                    rename_packages(field);
-                }
-            }
-        }
-        Value::Array(items) => items.iter_mut().for_each(rename_packages),
-        _ => {}
-    }
 }
 
 /// The top-level keys the writer owns. Read, they would land in the
@@ -196,8 +171,6 @@ fn rename_packages(value: &mut Value) {
 /// produce afresh.
 const WRITER_OWNED: &[&str] = &[
     "habi",
-    // The key under the app's earlier name, in a project it last saved.
-    "concat",
     "version",
     "name",
     "video",

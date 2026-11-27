@@ -705,7 +705,7 @@ mod tests {
     /// it. Needs the fetched model and ffmpeg on the path.
     #[test]
     fn a_span_is_enhanced_on_its_own() {
-        let Some(data) = ["app.habi.editor", "app.concat.editor"]
+        let Some(data) = ["app.habi.editor"]
             .iter()
             .filter_map(|id| {
                 let p = PathBuf::from(std::env::var_os("HOME")?)
@@ -815,7 +815,7 @@ mod tests {
         if !made.is_ok_and(|s| s.success()) {
             return;
         }
-        let data = ["app.habi.editor", "app.concat.editor"]
+        let data = ["app.habi.editor"]
             .iter()
             .filter_map(|id| {
                 let p = PathBuf::from(std::env::var_os("HOME")?)
@@ -850,7 +850,7 @@ mod tests {
     /// GPU working in half floats. Needs the fetched model and a GPU.
     #[test]
     fn the_gpu_enhances_as_onnx_runtime_does() {
-        let Some(file) = ["app.habi.editor", "app.concat.editor"]
+        let Some(file) = ["app.habi.editor"]
             .iter()
             .filter_map(|id| {
                 let home = std::env::var_os("HOME")?;

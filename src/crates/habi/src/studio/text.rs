@@ -297,7 +297,6 @@ impl Studio {
     /// and the one generated captions are set in: its family, weight,
     /// colours, stroke, shadow and background, never its words. Kept in
     /// the preferences, so it outlives the project.
-    /// upstream #224
     pub fn use_title_style_for_new(&mut self) {
         let Some(mut style) = self
             .edit_targets()

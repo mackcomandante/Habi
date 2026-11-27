@@ -46,7 +46,7 @@ Choose explicitly with `--mcp window` (fail rather than run on its own) or `--mc
 
 Either way the agent writes files - projects, exports, frames - only under your home folder. Set `HABI_MCP_ROOTS` (a path list, `:`-separated, `;` on Windows) to allow other folders in headless mode.
 
-The agent edits projects of its own; it does not edit the project open in the window while you watch. That ("live mode") is planned in [#337](upstream #337).
+The agent edits projects of its own; it does not edit the project open in the window while you watch. That ("live mode") is planned.
 
 ## What the agent can do
 

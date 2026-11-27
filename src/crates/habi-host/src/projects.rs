@@ -20,29 +20,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
 const MANIFEST: &str = "habi.json";
-/// The manifest's earlier names, newest first. Projects created before a
-/// rename keep theirs forever: the manifest is read and written under the
-/// name it has, and only brand-new projects get the current one. A rename
-/// must never orphan an edit.
-const LEGACY_MANIFESTS: &[&str] = &["concat.json", "wolfcut.json"];
 
-/// The manifest file this project actually uses: the current name, a legacy
-/// name if that is what exists, the current name for a fresh folder.
+/// The project's manifest file.
 pub fn manifest_path(root: &Path) -> PathBuf {
-    let current = root.join(MANIFEST);
-    if current.is_file() {
-        return current;
-    }
-    for legacy in LEGACY_MANIFESTS {
-        let candidate = root.join(legacy);
-        if candidate.is_file() {
-            return candidate;
-        }
-    }
-    current
+    root.join(MANIFEST)
 }
 
-/// Whether `root` holds a project: any manifest, current or legacy.
+/// Whether `root` holds a project.
 pub fn is_project(root: &Path) -> bool {
     manifest_path(root).is_file()
 }
@@ -85,9 +69,8 @@ pub struct ProjectInfo {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Manifest {
-    /// The version of the app that wrote the file, under whichever name the
-    /// app had at the time. Informational: nothing reads it back.
-    #[serde(alias = "concat", alias = "wolfcut")]
+    /// The version of the app that wrote the file. Informational: nothing
+    /// reads it back.
     habi: String,
     name: String,
     video: Video,
@@ -717,44 +700,22 @@ mod tests {
     }
 
     #[test]
-    fn a_legacy_manifest_keeps_its_name() {
-        for legacy in LEGACY_MANIFESTS {
-            let scratch = std::env::temp_dir().join(format!("habi-legacy-{legacy}-test"));
-            let _ = std::fs::remove_dir_all(&scratch);
-            std::fs::create_dir_all(&scratch).expect("scratch dir");
-            // A fresh folder resolves to the current name...
-            assert!(manifest_path(&scratch).ends_with(MANIFEST));
-            assert!(!is_project(&scratch));
-            // ...a pre-rename project keeps the manifest it has, forever...
-            std::fs::write(scratch.join(legacy), b"{}").expect("writes");
-            assert!(manifest_path(&scratch).ends_with(legacy));
-            assert!(is_project(&scratch));
-            // ...and the current name wins only where it actually exists.
-            std::fs::write(scratch.join(MANIFEST), b"{}").expect("writes");
-            assert!(manifest_path(&scratch).ends_with(MANIFEST));
-            let _ = std::fs::remove_dir_all(&scratch);
-        }
-    }
-
-    #[test]
-    fn a_manifest_under_any_of_its_names_opens() {
+    fn a_manifest_opens() {
         let scratch = std::env::temp_dir().join("habi-manifest-key-test");
         let _ = std::fs::remove_dir_all(&scratch);
         std::fs::create_dir_all(&scratch).expect("scratch dir");
-        for key in ["habi", "concat", "wolfcut"] {
-            let document = serde_json::json!({
-                key: "0.2.0",
-                "name": "Old",
-                "video": { "width": 1920, "height": 1080, "rateNum": 30, "rateDen": 1 },
-            });
-            std::fs::write(
-                scratch.join(MANIFEST),
-                serde_json::to_vec(&document).unwrap(),
-            )
-            .expect("writes");
-            let info = open(&scratch.to_string_lossy()).expect("opens");
-            assert_eq!((info.width, info.height, info.rate_num), (1920, 1080, 30));
-        }
+        let document = serde_json::json!({
+            "habi": "0.2.0",
+            "name": "Old",
+            "video": { "width": 1920, "height": 1080, "rateNum": 30, "rateDen": 1 },
+        });
+        std::fs::write(
+            scratch.join(MANIFEST),
+            serde_json::to_vec(&document).unwrap(),
+        )
+        .expect("writes");
+        let info = open(&scratch.to_string_lossy()).expect("opens");
+        assert_eq!((info.width, info.height, info.rate_num), (1920, 1080, 30));
         let _ = std::fs::remove_dir_all(&scratch);
     }
 

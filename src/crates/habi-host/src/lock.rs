@@ -34,11 +34,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// The lock file's name in a project folder.
 pub const FILE: &str = "habi.lock";
 
-/// The lock file Concat takes, the editor Habi is a fork of. Habi takes it
-/// too, so the two never edit one folder at once: each holds its own name
-/// and would otherwise never see the other.
-pub const CONCAT_FILE: &str = "concat.lock";
-
 /// How many times an open races a holder that is letting go - the file
 /// removed between this process opening it and locking it - before it
 /// gives up.
@@ -49,8 +44,6 @@ const ATTEMPTS: usize = 4;
 pub struct ProjectLock {
     file: Option<File>,
     path: PathBuf,
-    /// Concat's lock on the same folder, held as long as this one.
-    concat: Option<Box<ProjectLock>>,
 }
 
 /// Who holds a folder, as the lock file says.
@@ -76,8 +69,8 @@ impl std::fmt::Display for LockError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             LockError::Held(owner) => match owner.pid {
-                Some(pid) => write!(f, "open in another Habi or Concat (process {pid})"),
-                None => f.write_str("open in another Habi or Concat"),
+                Some(pid) => write!(f, "open in another Habi (process {pid})"),
+                None => f.write_str("open in another Habi"),
             },
             LockError::Io(why) => f.write_str(why),
         }
@@ -89,10 +82,7 @@ impl ProjectLock {
     /// when another live process holds it; a lock file left by a process
     /// that is gone is taken over.
     pub fn acquire(folder: &Path, role: &str) -> Result<ProjectLock, LockError> {
-        let mut lock = Self::take(folder.join(FILE), role)?;
-        // Refused here, the lock above is let go as `lock` drops.
-        lock.concat = Some(Box::new(Self::take(folder.join(CONCAT_FILE), role)?));
-        Ok(lock)
+        Self::take(folder.join(FILE), role)
     }
 
     /// Takes the lock file at `path`, as [`ProjectLock::acquire`] says.
@@ -143,7 +133,6 @@ impl ProjectLock {
             return Ok(ProjectLock {
                 file: Some(file),
                 path,
-                concat: None,
             });
         }
         Err(could_not(
@@ -159,7 +148,7 @@ impl ProjectLock {
     /// Who holds `folder`, if a live process does: the owner its lock file
     /// names. `None` when nobody does, or when this process does.
     pub fn holder(folder: &Path) -> Option<Owner> {
-        Self::holder_of(&folder.join(FILE)).or_else(|| Self::holder_of(&folder.join(CONCAT_FILE)))
+        Self::holder_of(&folder.join(FILE))
     }
 
     /// Who holds the lock file at `path`; see [`ProjectLock::holder`].
@@ -361,64 +350,5 @@ mod tests {
         let _ = child.wait();
         let lock = ProjectLock::acquire(scratch.path(), "api").expect("free once it is gone");
         drop(lock);
-    }
-
-    /// Concat holding a folder - only `concat.lock`, the one it knows -
-    /// keeps Habi out of it, and Habi holding one keeps Concat out: both
-    /// files are Habi's while it has the folder, and both go with it.
-    #[test]
-    fn concat_holding_the_folder_keeps_habi_out() {
-        if let Ok(folder) = std::env::var("HABI_CONCAT_CHILD") {
-            let _concat = ProjectLock::take(Path::new(&folder).join(CONCAT_FILE), "window")
-                .expect("the child takes Concat's lock");
-            println!("held");
-            let mut line = String::new();
-            let _ = std::io::stdin().read_line(&mut line);
-            return;
-        }
-        let scratch = tempfile::tempdir().expect("scratch");
-        let mine = ProjectLock::acquire(scratch.path(), "window").expect("taken");
-        assert!(
-            scratch.path().join(CONCAT_FILE).is_file(),
-            "Concat's is held too"
-        );
-        drop(mine);
-        assert!(
-            !scratch.path().join(CONCAT_FILE).exists(),
-            "and goes with it"
-        );
-
-        let mut child = Command::new(std::env::current_exe().expect("this test"))
-            .args([
-                "--exact",
-                "lock::tests::concat_holding_the_folder_keeps_habi_out",
-                "--nocapture",
-                "--test-threads=1",
-            ])
-            .env("HABI_CONCAT_CHILD", scratch.path())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .expect("a child");
-        let mut out = std::io::BufReader::new(child.stdout.take().expect("stdout"));
-        let mut line = String::new();
-        loop {
-            line.clear();
-            let read = std::io::BufRead::read_line(&mut out, &mut line).expect("reads");
-            assert!(read > 0, "the child never held it");
-            if line.trim_end().ends_with("held") {
-                break;
-            }
-        }
-        let refused = ProjectLock::acquire(scratch.path(), "api").expect_err("Concat has it");
-        assert!(matches!(refused, LockError::Held(_)), "{refused:?}");
-        assert!(
-            !scratch.path().join(FILE).exists(),
-            "Habi's own is let go again"
-        );
-        assert!(ProjectLock::holder(scratch.path()).is_some());
-        let _ = child.kill();
-        let _ = child.wait();
-        drop(ProjectLock::acquire(scratch.path(), "api").expect("free once Concat is gone"));
     }
 }

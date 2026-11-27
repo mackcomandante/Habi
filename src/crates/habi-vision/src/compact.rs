@@ -473,7 +473,7 @@ mod tests {
         bases
             .iter()
             .flat_map(|base| {
-                ["app.habi.editor", "app.concat.editor"].map(|id| {
+                ["app.habi.editor"].map(|id| {
                     base.join(id)
                         .join("cutout-models")
                         .join("realesr-general-x4v3.onnx")

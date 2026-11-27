@@ -39,7 +39,6 @@ impl Studio {
     /// notice asks for one rather than guessing - a caption over the
     /// picture is as much "the clip" as the picture is. The lane closes
     /// behind the cut only on a magnetic timeline, as any trim's does.
-    /// upstream #400
     pub fn delete_to_playhead(&mut self, side: PlayheadSide) {
         let at = f64::from(self.playhead);
         let edge = f64::from(MIN_DURATION);
@@ -112,7 +111,6 @@ impl Studio {
     /// and put in the bin, selected, so it can go straight onto a lane as
     /// a freeze frame. The dialog opens on the next turn of the loop, as
     /// every dialog reached from a right-click menu must.
-    /// upstream #238
     pub fn save_frame_as(&mut self) {
         if self.playing {
             self.pause();
@@ -276,7 +274,6 @@ impl Studio {
     /// The split tool pressed clip `id` at `seconds`: one cut, on the
     /// frame nearest the press, unless it is within a frame of either end
     /// or the lane is locked.
-    /// upstream #241
     pub fn split_clip_at(&mut self, id: &str, seconds: f32) {
         let Some(clip) = self.clip(id).cloned() else {
             return;
@@ -332,7 +329,6 @@ impl Studio {
 
     /// Ripple delete (⇧⌫): the selection goes and each lane closes behind
     /// it, so a rough cut needs no dragging-left after every deletion.
-    /// upstream #106
     pub fn ripple_delete_selected(&mut self) {
         if self.selected_transition().is_some() {
             self.remove_transition();

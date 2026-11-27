@@ -996,7 +996,7 @@ impl<'a> LayerRenderer<'a> for SkiaItemRenderer<'a> {
             skia_safe::ColorType::RGBA8888,
             skia_safe::AlphaType::Premul,
         );
-        // Concat: a layer starts transparent and is composited later, so its
+        // Habi: a layer starts transparent and is composited later, so its
         // text is greyscale; with no props it would inherit the window's
         // subpixel order and fringe where the layer is drawn.
         self.canvas.new_surface(&image_info, Some(&skia_safe::SurfaceProps::default()))
@@ -1102,10 +1102,10 @@ impl GlyphRenderer for SkiaItemRenderer<'_> {
             return;
         };
         let mut font = skia_safe::Font::from_typeface(type_face, font_size.get());
-        // Concat: glyphs sit on whole pixels on a low-density screen. Skia's
+        // Habi: glyphs sit on whole pixels on a low-density screen. Skia's
         // subpixel positioning puts a stem between two pixels and the
         // rasteriser smears it over both, which on a 1x Windows desk read as
-        // blurred text (jub0t/concat#278); on a high-density screen the
+        // blurred text; on a high-density screen the
         // smear is a fraction of a hairline and the spacing is worth more.
         // Hinting is left to Skia's default, which snaps stems on its own
         // once positions are whole.

@@ -30,9 +30,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::net::Cause;
 
-/// The repository the mirror lives on: Concat's, the project Habi is a
-/// fork of. Its releases host every model Habi downloads; Habi has no
-/// mirror of its own, and moving this would stop every model download.
+/// The repository whose releases host every model Habi downloads.
 pub const REPO: &str = "jub0t/Concat";
 
 /// The release every model is mirrored on.
@@ -42,7 +40,7 @@ pub const REPO: &str = "jub0t/Concat";
 /// in `models/manifest.toml`; the check script enforces that.
 pub const RELEASE: &str = "models-v1";
 
-/// Where `file` is mirrored: the upstream release.
+/// Where `file` is mirrored.
 pub fn mirror(file: &str) -> String {
     format!("https://github.com/{REPO}/releases/download/{RELEASE}/{file}")
 }
@@ -53,7 +51,7 @@ pub fn mirror(file: &str) -> String {
 pub const SOUNDS_MANIFEST: &str =
     "https://raw.githubusercontent.com/concatapp/assets/main/audio/manifest.json";
 
-/// The repository the sounds live in: upstream's, like [`REPO`].
+/// The repository the sounds live in.
 pub const SOUNDS_REPO: &str = "concatapp/assets";
 
 /// The release the sounds are mirrored on, so a file moved in the

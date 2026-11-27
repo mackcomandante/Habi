@@ -204,10 +204,9 @@ component Clip inherits Rectangle {
     /// under its frames, a third of the body and never a sliver. A video
     /// that has gone quiet - muted, or its sound detached - keeps the
     /// empty band, so it is tellable from one that never spoke
-    /// (upstream #137); a file with no sound
+    ///; a file with no sound
     /// at all has none, and its frames take the whole body, since a band
     /// there promised a sound that was never in it.
-    /// upstream #283
     property <bool> banded: root.item.kind == ClipKind.video && root.item.has-audio;
     property <length> band-h: root.banded
         ? Math.clamp(root.body-h * 0.34, 8px, 30px)
@@ -657,7 +656,6 @@ component Clip inherits Rectangle {
             // stays where it was. Short of them it is nothing at all: a
             // hand that shook on a click reported a move of a pixel or two,
             // which snapped, or rounded, the clip somewhere else.
-            // upstream #247
             if (Math.abs(self.absolute-position.x + self.mouse-x - self.origin-x) > 4px
                 || Math.abs(self.absolute-position.y + self.mouse-y - self.origin-y) > 4px) {
                 self.travelled = true;
@@ -1730,7 +1728,6 @@ export component Lanes inherits Rectangle {
             // here, with the last drag's pointer still in `pointer-x`, a
             // click near the lanes' edge scrolled the view and moved the
             // clip by the last drag's distance.
-            // upstream #247
             pressed(additive, edge) => {
                 if (root.finger) {
                     root.finger-held();
@@ -2100,7 +2097,6 @@ export component Lanes inherits Rectangle {
         // Where the split tool will cut: the frame under the pointer, as a
         // line across the lanes in the accent, so it reads as a blade and
         // not as the dim hover line. Under the playhead, over the clips.
-        // upstream #241
         if root.tool == TimelineTool.split && root.hover-on: Rectangle {
             x: root.at(Math.round(root.seconds-at(root.hover-x) * root.frame-rate)
                 / Math.max(1, root.frame-rate));
@@ -2179,7 +2175,6 @@ export component Lanes inherits Rectangle {
         // none - so button, key and menu stay one verb. Under no finger: a
         // phone holds the playhead at its middle, where the button would
         // stand over the clips a tap is aimed at.
-        // upstream #468
         if !root.finger && root.at(root.playhead) >= 0px
             && root.at(root.playhead) <= root.width: Rectangle {
             x: root.at(root.playhead) - self.width / 2;

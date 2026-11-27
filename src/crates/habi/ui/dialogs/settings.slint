@@ -927,7 +927,6 @@ export component SettingsDialog inherits Modal {
                 // most days; Debug and Everything are for when a report
                 // asks, and the file grows faster for them. HABI_LOG in
                 // the environment overrides this for one run.
-                // upstream #223
                 DialogSection {
                     ruled: false;
                     title: I18n.t("settings.logLevel");
@@ -982,7 +981,6 @@ export component SettingsDialog inherits Modal {
                 // Off, a delete leaves its hole and a trim moves one edge.
                 // On, the lane closes up behind either - the magnetic
                 // timeline of the mainstream editors, asked for in
-                // upstream #106
                 DialogSection {
                     ruled: false;
                     title: I18n.t("common.magneticTimeline");
@@ -1072,7 +1070,6 @@ export component SettingsDialog inherits Modal {
                 // anyway. The backend takes it as a multiplier rather than as
                 // a property, so Rust hands the window a scale-factor event
                 // to apply it (lib.rs, `on_settings_scale_changed`).
-                // upstream #320
                 if !root.phone: DialogSection {
                     ruled: false;
                     first: true;

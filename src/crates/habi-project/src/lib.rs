@@ -21,7 +21,6 @@
 //! document model needs serde, and habi-core's zero-dependency rule is worth
 //! more than the adjacency.
 
-pub mod capcut;
 pub mod commands;
 pub mod doc;
 pub mod editor;
@@ -460,34 +459,6 @@ mod tests {
         assert_eq!(loaded.project().active().video.color_space, ColorSpace::Pq);
         assert_eq!(loaded.project().media[1].color_space, ColorSpace::Pq);
         assert!(loaded.project().media[0].color_space.is_sdr());
-    }
-
-    /// A project last saved by Concat, the app's earlier name, links its
-    /// effects as `concat.`: they open as Habi's own, sound and picture
-    /// alike, and nothing else in the document is renamed.
-    #[test]
-    fn effects_saved_under_the_earlier_name_open_as_habis() {
-        let (mut editor, _, clip_id) = fixture();
-        editor
-            .apply(Command::UpdateClip {
-                clip_id: clip_id.clone(),
-                patch: crate::commands::ClipPatch {
-                    name: Some("concat.not-an-id".into()),
-                    filters: Some(vec![crate::model::AppliedFilter::new("habi.enhance-voice")]),
-                    video_effects: Some(vec![crate::model::AppliedFilter::new("habi.glow")]),
-                    ..Default::default()
-                },
-            })
-            .expect("patches");
-        let saved = crate::to_document(&settings(), editor.project()).to_string();
-        let old = saved.replace("\"habi.", "\"concat.");
-        assert!(old.contains("\"concat.enhance-voice\""));
-        let document: serde_json::Value = serde_json::from_str(&old).expect("json");
-        let loaded = Editor::from_document(&document).expect("loads");
-        let clip = &loaded.project().active().clips[0];
-        assert_eq!(clip.filters[0].id, "habi.enhance-voice");
-        assert_eq!(clip.video_effects[0].id, "habi.glow");
-        assert_eq!(clip.name, "concat.not-an-id");
     }
 
     /// A document from before backgrounds opens with none, on the timeline
@@ -1060,7 +1031,7 @@ mod tests {
         assert_eq!(start_of(&editor, &next[0]), 20.0);
     }
 
-    // ── ripple delete: upstream #106 ──
+    // ── ripple delete: ──
 
     fn unlink(editor: &mut Editor) {
         let timeline_id = editor.project().active().id.clone();
@@ -1313,7 +1284,7 @@ mod tests {
         }
     }
 
-    // ── magnetic trim: upstream #106 ──
+    // ── magnetic trim: ──
 
     fn trim(clip_id: &str, edge: TrimEdge, delta: f64, ripple: bool) -> Command {
         Command::TrimClip {
@@ -1608,7 +1579,6 @@ mod tests {
 
     /// A document from before the box had a height reads as no height,
     /// and a hand-edited one cannot make it negative or not a number.
-    /// upstream #119
     #[test]
     fn a_text_style_without_a_box_height_reads_as_the_words_own() {
         let style: TextStyle =
@@ -4079,7 +4049,6 @@ mod tests {
 
     /// A media item's colour range is set, saved, cleared, and undone
     /// like any edit; an unknown item is a no-op that records nothing.
-    /// upstream #103
     #[test]
     fn a_medias_colour_range_is_an_undoable_edit_that_round_trips() {
         use crate::model::ColorRange;
@@ -6078,7 +6047,6 @@ mod tests {
     }
 
     // ── Delete Left / Delete Right (Q / W) ──
-    // upstream #400
 
     fn span(editor: &Editor, id: &str) -> (f64, f64, f64) {
         let clip = editor.project().active().clip(id).expect("clip");

@@ -56,7 +56,6 @@ pub enum TimelineMsg {
     SnapToggled,
     /// The magnetic timeline, from the tray's button or the Settings
     /// switch. A preference, not view state: it is remembered.
-    /// upstream #106
     MagneticChanged(bool),
     /// The menu's Magnetic row: the other way round.
     MagneticToggled,

@@ -701,7 +701,7 @@ export component ConfigPane inherits Rectangle {
                         // highlight then stayed where it was pressed while
                         // the tab, the selection or a jump moved the section
                         // under it. So it is set again whenever the section
-                        // shown changes. upstream #250
+                        // shown changes.
                         property <int> shown: Math.max(0, Math.min(root.section, root.sections.length - 1));
                         current: self.shown;
                         changed shown => { self.current = self.shown; }

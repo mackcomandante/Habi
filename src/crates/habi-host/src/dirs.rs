@@ -26,11 +26,6 @@ use std::path::{Path, PathBuf};
 /// so it changes only with a domain of the project's own behind it.
 pub const IDENTIFIER: &str = "app.habi.editor";
 
-/// Concat's identifier: Habi is a fork of Concat, and starts from the
-/// settings, recents, templates and models Concat left on this machine.
-/// [`adopt`] copies them, once; Concat keeps its own.
-const FORMER_IDENTIFIER: &str = "app.concat.editor";
-
 /// The app's own directories on this machine.
 #[derive(Clone, Debug)]
 pub struct AppDirs {
@@ -51,8 +46,6 @@ impl AppDirs {
         let convention = convention(std::env::consts::OS);
         if convention == Convention::Apple {
             let dirs = apple(&home()?, cfg!(target_os = "ios"));
-            adopt(&dirs.config);
-            adopt(&dirs.data);
             Ok(dirs)
         } else if convention == Convention::Windows {
             let config = std::env::var_os("APPDATA")
@@ -62,8 +55,6 @@ impl AppDirs {
             let data = std::env::var_os("LOCALAPPDATA")
                 .map(PathBuf::from)
                 .map_or_else(|| config.clone(), |base| base.join(IDENTIFIER));
-            adopt(&config);
-            adopt(&data);
             move_data(&config, &data);
             Ok(AppDirs { config, data })
         } else {
@@ -87,8 +78,6 @@ impl AppDirs {
                 config: config_base.join(IDENTIFIER),
                 data: data_base.join(IDENTIFIER),
             };
-            adopt(&dirs.config);
-            adopt(&dirs.data);
             Ok(dirs)
         }
     }
@@ -150,50 +139,6 @@ fn move_data(from: &Path, to: &Path) {
     }
 }
 
-/// Copies the folder Concat keeps beside `folder` to `folder`, once: the
-/// settings, recents, templates, models and the user's own sounds and
-/// voices, so Habi does not open on an empty app and fetch every model
-/// again. A copy and not a move, since Concat may still be installed and
-/// use its own. Nothing happens when `folder` exists already or there is
-/// nothing to copy; a copy that fails part way is taken back, and Habi
-/// starts afresh rather than half-configured.
-fn adopt(folder: &Path) {
-    let (Some(parent), Some(name)) = (folder.parent(), folder.file_name()) else {
-        return;
-    };
-    if name != IDENTIFIER || folder.exists() {
-        return;
-    }
-    let former = parent.join(FORMER_IDENTIFIER);
-    if !former.is_dir() {
-        return;
-    }
-    if let Err(error) = copy_tree(&former, folder) {
-        log::warn!(
-            "could not copy {} to {}: {error}",
-            former.display(),
-            folder.display()
-        );
-        let _ = std::fs::remove_dir_all(folder);
-    }
-}
-
-/// `from` and everything under it, copied to `to`. Links are followed, so
-/// a folder Concat reached through one arrives as a folder of its own.
-fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(to)?;
-    for entry in std::fs::read_dir(from)? {
-        let entry = entry?;
-        let target = to.join(entry.file_name());
-        if entry.path().is_dir() {
-            copy_tree(&entry.path(), &target)?;
-        } else {
-            std::fs::copy(entry.path(), &target)?;
-        }
-    }
-    Ok(())
-}
-
 /// Which platform's rule names the directories.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Convention {
@@ -211,7 +156,7 @@ enum Convention {
 /// where `Library` is the app's own and the top of the container is not a
 /// place the app may make folders. It used to fall through to the XDG branch, and the
 /// settings, the recents and the log went to `~/.config` and
-/// `~/.local/share`. upstream #299
+/// `~/.local/share`.
 fn convention(os: &str) -> Convention {
     match os {
         "macos" | "ios" => Convention::Apple,
@@ -292,34 +237,6 @@ mod tests {
             phone.data,
             home.join("Library").join("Caches").join(IDENTIFIER)
         );
-    }
-
-    /// Concat's folder is copied to Habi's with everything in it, once,
-    /// and Concat keeps its own.
-    #[test]
-    fn concats_folder_is_copied_once() {
-        let root = std::env::temp_dir().join(format!("habi-adopt-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let former = root.join(FORMER_IDENTIFIER);
-        std::fs::create_dir_all(former.join("voices")).unwrap();
-        std::fs::write(former.join("settings.json"), b"{}").unwrap();
-        std::fs::write(former.join("voices").join("me.wav"), b"voice").unwrap();
-
-        let folder = root.join(IDENTIFIER);
-        adopt(&folder);
-        assert!(folder.join("settings.json").is_file());
-        assert!(folder.join("voices").join("me.wav").is_file());
-        // Concat's own is still there, a folder and not a link.
-        assert!(!former.is_symlink());
-        assert_eq!(
-            std::fs::read(former.join("voices").join("me.wav")).unwrap(),
-            b"voice"
-        );
-
-        // Run again, nothing changes; and a folder already there is left be.
-        adopt(&folder);
-        assert!(folder.join("settings.json").is_file());
-        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// An older layout's models move to the new home once, and the settings

@@ -99,7 +99,6 @@ pub const ACTIONS: &[Action] = &[
     },
     // Shift closes the gap the deletion leaves — the ripple delete every
     // other editor has, on the key they all use for it.
-    // upstream #106
     Action {
         id: "ripple-delete",
         defaults: &["shift+delete", "shift+backspace"],
@@ -110,7 +109,6 @@ pub const ACTIONS: &[Action] = &[
     },
     // Delete Left and Delete Right, on Q and W: the clip under
     // the playhead loses everything before it (Q) or after it (W).
-    // upstream #400
     Action {
         id: "delete-left",
         defaults: &["q"],

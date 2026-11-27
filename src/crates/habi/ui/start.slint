@@ -1622,12 +1622,9 @@ component WideHome inherits Rectangle {
     in property <bool> busy;
     in property <string> version;
     in property <bool> can-drop;
-    /// CapCut has drafts on this machine, which can come in as projects.
-    in property <bool> capcut;
 
     callback compose();
     callback open();
-    callback import-capcut();
     callback open-recent(path: string);
     callback forget-recent(path: string);
     callback reveal-recent(path: string);
@@ -1650,7 +1647,7 @@ component WideHome inherits Rectangle {
     /// The create row shares its width by weight - New a third again as
     /// wide as the others - and not by what its words would like, so a
     /// longer line on one tile does not shoulder the others aside.
-    property <int> extra-tiles: (root.drop-tile ? 1 : 0) + (root.capcut ? 1 : 0);
+    property <int> extra-tiles: (root.drop-tile ? 1 : 0);
     property <length> tile-unit: (root.main-w - (1 + root.extra-tiles) * 14px)
         / (2.3 + root.extra-tiles);
     property <bool> searchable: root.recents-total > 8;
@@ -1724,15 +1721,6 @@ component WideHome inherits Rectangle {
                         note: I18n.t("start.openProjectNote");
                         enabled: !root.busy;
                         clicked => { root.open(); }
-                    }
-
-                    if root.capcut: CreateTile {
-                        width: root.tile-unit;
-                        glyph: Glyph.import;
-                        title: I18n.t("start.importCapcut");
-                        note: I18n.t("start.importCapcutNote");
-                        enabled: !root.busy;
-                        clicked => { root.import-capcut(); }
                     }
 
                     if root.drop-tile: DropTile {
@@ -1903,13 +1891,10 @@ component NarrowHome inherits Rectangle {
     in property <string> version;
     /// A phone: no folder picker, so no Open; projects live in the app's
     /// own folder, which the page already lists. See platform::pick_folder.
-    /// upstream #222
     in property <bool> phone;
-    in property <bool> capcut;
 
     callback compose();
     callback open();
-    callback import-capcut();
     callback open-settings();
     callback open-recent(path: string);
     callback forget-recent(path: string);
@@ -1958,16 +1943,6 @@ component NarrowHome inherits Rectangle {
                         label: I18n.t("start.openProject");
                         enabled: !root.busy;
                         clicked => { root.open(); }
-                    }
-                }
-
-                if root.capcut && !root.phone: VerticalLayout {
-                    alignment: center;
-                    BarAction {
-                        glyph: Glyph.import;
-                        label: I18n.t("start.importCapcut");
-                        enabled: !root.busy;
-                        clicked => { root.import-capcut(); }
                     }
                 }
 
@@ -2109,15 +2084,11 @@ export component StartScreen inherits Rectangle {
     /// A file can be dragged in from the system here.
     in property <bool> can-drop;
     in property <bool> phone;
-    /// CapCut has drafts on this machine.
-    in property <bool> capcut;
 
     /// Put up the sheet a new project is described on.
     callback compose();
     /// Open a project that already exists, picked from disk.
     callback open();
-    /// Make a project of a CapCut draft, picked from CapCut's drafts.
-    callback import-capcut();
     callback open-recent(path: string);
     callback forget-recent(path: string);
     callback reveal-recent(path: string);
@@ -2142,10 +2113,8 @@ export component StartScreen inherits Rectangle {
         busy: root.busy;
         version: root.version;
         can-drop: root.can-drop;
-        capcut: root.capcut;
         compose => { root.compose(); }
         open => { root.open(); }
-        import-capcut => { root.import-capcut(); }
         open-recent(path) => { root.open-recent(path); }
         forget-recent(path) => { root.forget-recent(path); }
         reveal-recent(path) => { root.reveal-recent(path); }
@@ -2163,10 +2132,8 @@ export component StartScreen inherits Rectangle {
         busy: root.busy;
         version: root.version;
         phone: root.phone;
-        capcut: root.capcut;
         compose => { root.compose(); }
         open => { root.open(); }
-        import-capcut => { root.import-capcut(); }
         open-settings => { root.open-settings(); }
         open-recent(path) => { root.open-recent(path); }
         forget-recent(path) => { root.forget-recent(path); }
@@ -2215,7 +2182,6 @@ export component NewProjectDialog inherits Modal {
     /// A phone: no folder picker, so no Open and no Choose - projects live
     /// in the app's own folder, which the page already lists, and the
     /// location is shown rather than typed. See platform::pick_folder.
-    /// upstream #222
     in property <bool> phone;
     property <bool> narrow: root.width < 680px;
     /// A project needs somewhere to go. Everything else has a default.

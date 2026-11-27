@@ -1120,7 +1120,6 @@ fn quit_for_switch(after: impl FnOnce() + Send + 'static) {
 /// library hands it out through its hasher's seed, spelled in hex.
 /// The log level row's choices, in the order the sheet lists them:
 /// errors only, warnings, normal, debug, everything.
-/// upstream #223
 const LOG_LEVELS: [log::LevelFilter; 5] = [
     log::LevelFilter::Error,
     log::LevelFilter::Warn,

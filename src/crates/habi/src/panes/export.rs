@@ -311,7 +311,7 @@ impl ExportPane {
 
     /// The rung of the ladder that is the project's own size: the one
     /// the sheet lets be picked, since an edit exports at the size it was
-    /// cut at. upstream #109
+    /// cut at.
     fn own_rung(studio: &Studio) -> usize {
         let own = Self::own_short(studio);
         Self::ladder(studio)

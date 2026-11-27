@@ -36,7 +36,7 @@ import { Editor } from "../editor.slint";
 // Undo and redo are on the bar for whoever edits with a mouse or a finger
 // and never learns ⌘Z: the shortcut is in the tip, and the button greys
 // out when the history has nothing that way, the same truth the Edit menu
-// tells. upstream #154
+// tells.
 
 component Divider inherits Rectangle {
     width: 9px;
@@ -268,7 +268,6 @@ export component TimelineTray inherits Rectangle {
         }
         // And the razor, a tool rather than a verb: on, a click on a clip
         // cuts it where the pointer is. Its key turns it on and off.
-        // upstream #241
         TrayButton {
             glyph: Glyph.razor;
             label: I18n.t1("tray.splitTool", Editor.keys-split-tool);
@@ -282,7 +281,7 @@ export component TimelineTray inherits Rectangle {
         // Delete left and Delete right, on the toolbar: the clip under
         // the playhead loses what is left, or right, of it. The same action
         // as their keys (Q and W unless rebound), so a button and its key
-        // cannot disagree. upstream #400
+        // cannot disagree.
         TrayButton {
             glyph: Glyph.delete-left;
             label: I18n.t("shortcuts.deleteLeft") + (Editor.keys-delete-left == "" ? ""
@@ -384,7 +383,7 @@ export component TimelineTray inherits Rectangle {
         }
         // The magnetic timeline, beside the snap it is so often mistaken
         // for: snap is where a drag lands, magnetic is that a delete or a
-        // trim leaves no hole. upstream #106
+        // trim leaves no hole.
         TrayButton {
             glyph: Glyph.fold;
             label: I18n.t("tray.magneticTimelineDeletingTrimming");

@@ -137,7 +137,6 @@ pub fn open_logging(extra: Option<Box<dyn log::Log>>) {
 /// what a packaged GUI build has no console for. Each entry point calls
 /// this on the error before letting it go, so the reason is in the log and
 /// in a dialog, not only in a console that was never there.
-/// upstream #135
 pub fn report_startup_failure(error: &slint::PlatformError) {
     let error = error.to_string();
     log::error!("could not start: {error}");
@@ -201,13 +200,12 @@ const IDLE_FRAMES: usize = 96 * 1024 * 1024;
 fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::PlatformError> {
     // What Import and a finished export reach on an iPhone. Android's own
     // crate installs its; iOS runs this crate's binary, so it is here.
-    // upstream #332
     #[cfg(target_os = "ios")]
     ios::install();
 
     // The interface scale: a percent of the display's own, applied once
     // the window is up and kept through moves between monitors; see
-    // `platform::apply_ui_scale`. upstream #320
+    // `platform::apply_ui_scale`.
     if let Ok(dirs) = habi_host::AppDirs::locate() {
         let percent = prefs::Preferences::load(&dirs)
             .ui_scale
@@ -272,7 +270,6 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
         // the system's terminate, past every close road, and `run` never
         // returns: the project is saved here or not at all. Every other way
         // out has released the session by now, so this does nothing there.
-        // upstream #437
         || {
             let terminating = std::cell::Cell::new(false);
             // Whether the studio was free to borrow: `stop_exports` borrows it.
@@ -329,7 +326,6 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     // offered: a drag in from the system is a desk's (see platform.rs).
     app.set_app_version(env!("CARGO_PKG_VERSION").into());
     app.set_can_drop(cfg!(not(any(target_os = "android", target_os = "ios"))));
-    app.set_capcut(habi_host::capcut::drafts_folder().is_some());
 
     // The user's own packages - imported looks, and any effect folder they
     // or the community wrote - sit beside the built-ins from the first
@@ -404,7 +400,6 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     // The interface scale: the row on Settings > Appearance reads the index
     // off the Theme global, and the window was already made at the scale the
     // environment asked for above, so this only lines the two up.
-    // upstream #320
     app.global::<Theme>()
         .set_ui_scale(studio.prefs.scale_index() as i32);
 
@@ -795,9 +790,6 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     }));
     app.on_start_open(on_window!(|state| {
         state.handle(Msg::Start(StartMsg::Open));
-    }));
-    app.on_start_import_capcut(on_window!(|state| {
-        state.handle(Msg::Start(StartMsg::ImportCapcut));
     }));
     app.on_start_open_recent(on_window!(|state, path: SharedString| {
         state.handle(Msg::Start(StartMsg::OpenRecent(path.to_string())));
@@ -2119,7 +2111,6 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     // interface grows within the window rather than being clipped by it.
     // Nothing is rebuilt; the window keeps its size on screen. The row
     // reads its value off the Theme global, so that is set here too.
-    // upstream #320
     app.on_settings_scale_changed({
         move |index| {
             log::info!("settings: ui scale {index}");

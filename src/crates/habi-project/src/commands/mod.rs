@@ -625,7 +625,6 @@ pub enum Command {
         /// (the in-point moves, the start does not) and moves every later
         /// clip by what was cut or restored, so the trimmed clip and the
         /// one behind it stay touching. False trims the clip alone.
-        /// upstream #106
         #[serde(default)]
         ripple: bool,
     },
@@ -722,7 +721,6 @@ pub enum Command {
         /// stays where it is, so a picture going from one lane does not
         /// pull the sound on another - the magnetic track, which is
         /// what was asked for. False leaves the hole.
-        /// upstream #106
         #[serde(default)]
         ripple: bool,
     },
@@ -959,7 +957,6 @@ pub enum Command {
     /// video-range file tagged full, which crushes its shadows. Reaches
     /// every clip of the media, on every timeline, in the monitor and the
     /// export alike. An unknown id is a no-op.
-    /// upstream #103
     SetMediaColorRange {
         /// The bin item.
         media_id: String,

@@ -48,7 +48,7 @@ pub enum VideoCodec {
     /// software and not every old device plays it.
     Av1,
     /// Apple ProRes 4444 in a `.mov`, with its alpha: the file other
-    /// editors - Premiere, Resolve, Final Cut, CapCut on a desktop - take
+    /// editors - Premiere, Resolve, Final Cut on a desktop - take
     /// a transparent overlay in. Ten bits, its quality set by the profile
     /// rather than a CRF, and very large: about forty times H.264.
     ProRes4444,
@@ -397,7 +397,6 @@ pub struct EncodeOptions {
     /// 0-255, for screen content bound for a PC player that reads the
     /// tag. The RGB to YUV conversion follows the choice, so the tag is
     /// true either way. Video range unless told otherwise.
-    /// upstream #103
     pub color_range: ColorRange,
     /// Let the platform's hardware encoder lead where there is one; see
     /// [`VideoCodec::encoders`].
@@ -3290,7 +3289,6 @@ mod tests {
     /// they went in - as do a video-range file's. The decoder reads the
     /// tag the encoder wrote, so a black that comes back black in both
     /// is a conversion that matched its tag in both.
-    /// upstream #103
     #[test]
     fn each_range_is_tagged_and_keeps_its_levels() {
         use crate::decode::{DecodeOptions, Decoder, FrameSource};

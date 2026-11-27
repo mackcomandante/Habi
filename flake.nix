@@ -142,7 +142,6 @@
           # builder has, and rustc is killed part way through ("rustc was
           # terminated by a deadly signal"). Sixteen units keep every piece
           # a size a builder can hold; the thin LTO still joins them.
-          # upstream #225
           env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
 
           nativeBuildInputs = (nativeInputs pkgs) ++ [
