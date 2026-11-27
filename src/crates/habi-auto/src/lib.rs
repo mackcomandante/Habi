@@ -120,6 +120,14 @@ pub fn run(
             habi.restrict_writes_to(vec![project.clone()]);
             let assets = assets::Assets::new(&folder, dirs.clone(), job.flux.clone());
             let mut tools = agent::Tools::new(habi_mcp::Headless::with_api(habi), assets);
+            let path = json!({ "path": project.display().to_string() });
+            let opened = tools.call("project_open", path.clone(), cancel);
+            if opened.is_error {
+                return Err(format!(
+                    "the new project could not be opened: {}",
+                    opened.text
+                ));
+            }
             let summary = agent::run(
                 api,
                 &mut tools,
@@ -130,7 +138,6 @@ pub fn run(
                 progress,
             )?;
             // Saved whatever the model remembered to do.
-            let path = json!({ "path": project.display().to_string() });
             let saved = tools.call("project_save", path.clone(), cancel);
             if saved.is_error {
                 return Err(format!("the edit could not be saved: {}", saved.text));

@@ -20,6 +20,7 @@ frames of what it shows. Look at the frames before choosing shots.
 2. Plan the cut before touching the timeline: the hook in the first three seconds, the order of \
 the story, which lines to keep, what goes over them, the length asked for.
 3. Build it:
+   - project_open the project first (path: the project folder); opening it again changes nothing.
    - media_import each file you use (path: the project folder, file: the file's full path), then \
      place clips with clip_add or clips_add_sequence, and shape them with clip_trim, clips_split, \
      clips_move and clips_remove. timeline_read shows lanes, clips and ids at any time.
