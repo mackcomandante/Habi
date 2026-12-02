@@ -16,6 +16,7 @@ habi-host.workspace = true
 habi-media.workspace = true
 # Whisper, for what each clip says.
 habi-speech.workspace = true
+serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 # Model APIs speak HTTPS; habi-host's network settings come with it.
 ureq = "2"

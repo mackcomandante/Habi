@@ -1567,6 +1567,38 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
         page.on_codes_edited(on_window!(|state, text: SharedString| {
             state.handle(Msg::AutoEdit(AutoEditMsg::Codes(text.to_string())));
         }));
+        page.on_plan(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Plan));
+        }));
+        page.on_plan_again(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::PlanAgain));
+        }));
+        page.on_build(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::Build));
+        }));
+        page.on_scene_edited(on_window!(
+            |state, index: i32, field: SharedString, text: SharedString| {
+                state.handle(Msg::AutoEdit(AutoEditMsg::SceneEdited(
+                    index.max(0) as usize,
+                    field.to_string(),
+                    text.to_string(),
+                )));
+            }
+        ));
+        page.on_scene_moved(on_window!(|state, index: i32, by: i32| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::SceneMoved(
+                index.max(0) as usize,
+                by,
+            )));
+        }));
+        page.on_scene_removed(on_window!(|state, index: i32| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::SceneRemoved(
+                index.max(0) as usize
+            )));
+        }));
+        page.on_scene_added(on_window!(|state| {
+            state.handle(Msg::AutoEdit(AutoEditMsg::SceneAdded));
+        }));
     }
 
     // ── the library's Audio page ──
