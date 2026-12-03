@@ -14,11 +14,38 @@ Plan for 30-40 minutes, most of it the first build. You need about 15 GB free
 | What | Why | How |
 | --- | --- | --- |
 | Xcode command line tools | C/C++ compiler, `git`, `codesign` | `xcode-select --install` |
-| Homebrew | installs the rest | [brew.sh](https://brew.sh) |
+| Homebrew | installs the rest | see [Installing Homebrew](#installing-homebrew) below |
 | FFmpeg 7 or newer | reads and writes video; Habi links to it | `brew install ffmpeg` |
 | cmake | builds whisper (captions) | `brew install cmake` |
 | Rust | builds Habi | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y` |
 | GitHub CLI | the repository is private | `brew install gh`, then `gh auth login` |
+
+### Installing Homebrew
+
+Skip this if `brew --version` already prints a version.
+
+1. Install the Xcode command line tools first (`xcode-select --install`, then
+   click **Install** in the dialog and wait for it to finish).
+2. In Terminal, run the installer from [brew.sh](https://brew.sh):
+
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+   It asks for your Mac password (typing shows nothing; that is normal) and
+   to press Return. It takes a few minutes.
+3. Make the `brew` command available in every new terminal. On an Apple
+   silicon Mac (M1 or later):
+
+   ```sh
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   On an Intel Mac Homebrew lives in `/usr/local` and this step is not needed.
+   The installer also prints these lines under "Next steps"; running those
+   works too.
+4. Check it: `brew --version` prints a version.
 
 Rust installs the exact compiler Habi needs (1.93.1, pinned in
 `src/rust-toolchain.toml`) by itself on the first build.

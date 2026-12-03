@@ -20,8 +20,10 @@ it in order. This adds what Claude must do differently from a person reading it.
 ## Steps that need the user
 
 - `xcode-select --install` opens a dialog the user must click through.
-- The Homebrew installer asks for their password: give them the command from
-  brew.sh to run themselves, do not type a password.
+- The Homebrew installer asks for their password: give them the steps from
+  "Installing Homebrew" in INSTALL.md to run in their own terminal, including
+  the `brew shellenv` lines, and wait until `brew --version` works. Never type
+  a password.
 - `gh auth login` and signing in to `claude` and `heygen` are theirs.
 - An API key for Settings > AI is theirs to paste into Habi. Never ask for it
   in chat.
