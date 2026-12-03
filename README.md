@@ -41,6 +41,8 @@ Everything runs locally on a native Rust engine with a GPU compositor. Install i
 
 ## Build from source
 
+To install Habi on a Mac step by step (tools, build, AI models, Auto edit), follow [docs/INSTALL.md](docs/INSTALL.md), or run `scripts/install-macos.sh` once the tools are in.
+
 You need Rust 1.93 or newer (see `rust-version` in `src/Cargo.toml`), the FFmpeg 7+ development libraries, cmake and a C++ compiler.
 
 - **macOS:** `brew install ffmpeg`

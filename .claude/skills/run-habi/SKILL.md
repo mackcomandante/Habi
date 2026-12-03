@@ -9,7 +9,7 @@ Habi is a native Rust + Slint desktop app. The git repo root and the Cargo works
 
 ## Repo layout
 
-- Git repo root: wherever `.git` lives (e.g. `/Users/maubrick/Documents/Coding Projects/Habi`).
+- Git repo root: wherever `.git` lives (e.g. `~/Habi`).
 - Cargo workspace root: `<repo>/src` — this is where `Cargo.toml` for the workspace lives. **Every `cargo` command must run from here**, not the repo root.
 
 If a `cargo` command fails with something like `no such file or directory` for a path that looks otherwise correct, the most likely cause is running from the repo root instead of `src/`. Fix with `cd` into `src/` (use the absolute path — don't assume the shell's prior `cd` state).
