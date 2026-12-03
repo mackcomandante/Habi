@@ -25,6 +25,20 @@ export struct AutoEditStyle {
     chosen: bool,
 }
 
+/// One scene of a plan, as its card shows it. The times are the text in
+/// their fields, kept as typed.
+export struct AutoEditScene {
+    title: string,
+    file: string,
+    from: string,
+    to: string,
+    length: string,
+    say: string,
+    direction: string,
+    styles: string,
+    over: string,
+}
+
 export global AutoEdit {
     /// The files added on this page.
     in property <[AutoEditFile]> files;
@@ -55,6 +69,12 @@ export global AutoEdit {
     in property <[AutoEditStyle]> styles;
     /// The chosen style codes, as typed or picked ("H10 C9 L4").
     in property <string> codes;
+    /// A scene plan is waiting to be checked and built.
+    in property <bool> has-plan;
+    /// The plan's idea, and its scene count and length in words.
+    in property <string> plan-summary;
+    in property <string> plan-total;
+    in property <[AutoEditScene]> scenes;
 
     callback add-files();
     callback remove-file(index: int);
@@ -68,6 +88,16 @@ export global AutoEdit {
     callback page-changed(page: int);
     callback style-toggled(code: string);
     callback codes-edited(text: string);
+    /// Plan the scenes first; build them once checked.
+    callback plan();
+    callback plan-again();
+    callback build();
+    /// A field of a scene, by name: title, from, to, say, direction,
+    /// styles or over.
+    callback scene-edited(index: int, field: string, text: string);
+    callback scene-moved(index: int, by: int);
+    callback scene-removed(index: int);
+    callback scene-added();
 }
 
 component FileRow inherits Rectangle {
@@ -114,6 +144,44 @@ component FileRow inherits Rectangle {
             square: true;
             clicked => { root.remove(); }
         }
+    }
+}
+
+// The run: cancel while it goes, its newest lines, how it ended.
+component RunLog inherits VerticalLayout {
+    spacing: 10px;
+
+    if AutoEdit.running: Button {
+        label: I18n.t("common.cancel");
+        block: true;
+        clicked => { AutoEdit.cancel(); }
+    }
+    if AutoEdit.log.length > 0: Rectangle {
+        border-radius: Theme.r;
+        background: Theme.field;
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 4px;
+            for line in AutoEdit.log: Text {
+                text: line;
+                color: Theme.fg-muted;
+                font-size: Theme.fs-sm;
+                wrap: word-wrap;
+            }
+        }
+    }
+    if AutoEdit.status != "": Text {
+        text: AutoEdit.status;
+        color: AutoEdit.failed ? Theme.danger : Theme.fg;
+        font-size: Theme.fs-sm;
+        wrap: word-wrap;
+    }
+    if AutoEdit.has-result && !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.openResult");
+        glyph: Glyph.film;
+        block: true;
+        clicked => { AutoEdit.open-result(); }
     }
 }
 
@@ -254,49 +322,39 @@ export component AutoEditPage inherits VerticalLayout {
         }
     }
 
-    if !AutoEdit.running: Button {
-        label: I18n.t("autoEdit.run");
-        glyph: Glyph.wand;
+    // Plan first, to check the scenes; or edit in one go.
+    property <bool> ready: AutoEdit.instructions != "" && (AutoEdit.files.length > 0 || AutoEdit.use-project);
+    if !AutoEdit.running && AutoEdit.has-plan: Button {
+        label: I18n.t("autoEdit.checkScenes");
+        glyph: Glyph.rows;
         primary: true;
         block: true;
         large: true;
-        enabled: AutoEdit.instructions != "" && (AutoEdit.files.length > 0 || AutoEdit.use-project);
+        clicked => { AutoEdit.page-changed(-2); }
+    }
+    if !AutoEdit.running && !AutoEdit.has-plan: Button {
+        label: I18n.t("autoEdit.plan");
+        glyph: Glyph.rows;
+        primary: true;
+        block: true;
+        large: true;
+        enabled: root.ready;
+        clicked => { AutoEdit.plan(); }
+    }
+    if !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.run");
+        glyph: Glyph.wand;
+        block: true;
+        enabled: root.ready;
         clicked => { AutoEdit.run(); }
     }
-    if AutoEdit.running: Button {
-        label: I18n.t("common.cancel");
-        block: true;
-        clicked => { AutoEdit.cancel(); }
-    }
-
-    // The run: its newest lines, and how it ended.
-    if AutoEdit.log.length > 0: Rectangle {
-        border-radius: Theme.r;
-        background: Theme.field;
-
-        VerticalLayout {
-            padding: 8px;
-            spacing: 4px;
-            for line in AutoEdit.log: Text {
-                text: line;
-                color: Theme.fg-muted;
-                font-size: Theme.fs-sm;
-                wrap: word-wrap;
-            }
-        }
-    }
-    if AutoEdit.status != "": Text {
-        text: AutoEdit.status;
-        color: AutoEdit.failed ? Theme.danger : Theme.fg;
+    if !AutoEdit.running: Text {
+        text: I18n.t("autoEdit.planHint");
+        color: Theme.fg-muted;
         font-size: Theme.fs-sm;
         wrap: word-wrap;
     }
-    if AutoEdit.has-result && !AutoEdit.running: Button {
-        label: I18n.t("autoEdit.openResult");
-        glyph: Glyph.film;
-        block: true;
-        clicked => { AutoEdit.open-result(); }
-    }
+    RunLog { }
 }
 
 // One style on a Styles page: a click chooses it or lets it go.
@@ -379,4 +437,218 @@ export component AutoEditStyles inherits VerticalLayout {
         style: style;
         toggled => { AutoEdit.style-toggled(style.code); }
     }
+}
+
+// A labelled field on a scene card: one line, or a few that wrap.
+component SceneField inherits VerticalLayout {
+    in property <string> label;
+    in property <string> text;
+    in property <bool> lines;
+    in property <bool> technical;
+    callback edited(text: string);
+
+    spacing: 3px;
+    Text {
+        text: root.label;
+        color: Theme.fg-muted;
+        font-size: Theme.fs-sm;
+    }
+    Rectangle {
+        height: root.lines ? 52px : 28px;
+        border-radius: Theme.r-xs;
+        background: Theme.well;
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.accent : Theme.line;
+        clip: true;
+
+        input := TextInput {
+            x: 8px;
+            y: root.lines ? 5px : 0px;
+            width: parent.width - 16px;
+            height: root.lines ? parent.height - 10px : parent.height;
+            vertical-alignment: root.lines ? top : center;
+            enabled: !AutoEdit.running;
+            text: root.text;
+            color: Theme.fg;
+            font-family: root.technical ? Theme.font-technical : "";
+            font-size: Theme.fs-sm;
+            single-line: !root.lines;
+            wrap: root.lines ? word-wrap : no-wrap;
+            selection-background-color: Theme.accent;
+            selection-foreground-color: Theme.on-accent;
+            edited => { root.edited(self.text); }
+        }
+    }
+}
+
+// One scene of the plan: every part of it can be changed, and the card
+// moved up, down or out.
+component SceneCard inherits Rectangle {
+    in property <AutoEditScene> scene;
+    in property <int> index;
+    in property <int> count;
+    callback edited(field: string, text: string);
+
+    border-radius: Theme.r;
+    background: Theme.field;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            spacing: 6px;
+            Text {
+                vertical-alignment: center;
+                text: "\{root.index + 1}";
+                color: Theme.accent;
+                font-family: Theme.font-technical;
+                font-size: Theme.fs-sm;
+                font-weight: Theme.weight-title;
+            }
+            SceneField {
+                horizontal-stretch: 1;
+                label: I18n.t("autoEdit.sceneTitle");
+                text: root.scene.title;
+                edited(text) => { root.edited("title", text); }
+            }
+            VerticalLayout {
+                alignment: end;
+                HorizontalLayout {
+                    spacing: 2px;
+                    Button {
+                        glyph: Glyph.chevron-up;
+                        ghost: true;
+                        square: true;
+                        enabled: !AutoEdit.running && root.index > 0;
+                        clicked => { AutoEdit.scene-moved(root.index, -1); }
+                    }
+                    Button {
+                        glyph: Glyph.chevron-down;
+                        ghost: true;
+                        square: true;
+                        enabled: !AutoEdit.running && root.index < root.count - 1;
+                        clicked => { AutoEdit.scene-moved(root.index, 1); }
+                    }
+                    Button {
+                        glyph: Glyph.trash;
+                        ghost: true;
+                        square: true;
+                        enabled: !AutoEdit.running && root.count > 1;
+                        clicked => { AutoEdit.scene-removed(root.index); }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            SceneField {
+                horizontal-stretch: 1;
+                label: I18n.t("autoEdit.sceneFrom");
+                text: root.scene.from;
+                technical: true;
+                edited(text) => { root.edited("from", text); }
+            }
+            SceneField {
+                horizontal-stretch: 1;
+                label: I18n.t("autoEdit.sceneTo");
+                text: root.scene.to;
+                technical: true;
+                edited(text) => { root.edited("to", text); }
+            }
+            VerticalLayout {
+                horizontal-stretch: 2;
+                alignment: end;
+                Text {
+                    height: 28px;
+                    vertical-alignment: center;
+                    text: root.scene.length + " · " + root.scene.file;
+                    color: Theme.fg-muted;
+                    font-size: Theme.fs-sm;
+                    overflow: elide;
+                }
+            }
+        }
+        SceneField {
+            label: I18n.t("autoEdit.sceneDirection");
+            text: root.scene.direction;
+            lines: true;
+            edited(text) => { root.edited("direction", text); }
+        }
+        SceneField {
+            label: I18n.t("autoEdit.sceneSay");
+            text: root.scene.say;
+            lines: true;
+            edited(text) => { root.edited("say", text); }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            SceneField {
+                width: 30%;
+                label: I18n.t("autoEdit.styles");
+                text: root.scene.styles;
+                technical: true;
+                edited(text) => { root.edited("styles", text); }
+            }
+            SceneField {
+                horizontal-stretch: 1;
+                label: I18n.t("autoEdit.sceneOver");
+                text: root.scene.over;
+                edited(text) => { root.edited("over", text); }
+            }
+        }
+    }
+}
+
+// The plan's page: the scenes to check and change, then Build.
+export component AutoEditScenes inherits VerticalLayout {
+    padding: 8px;
+    spacing: 8px;
+
+    Text {
+        text: I18n.t("autoEdit.scenesHint");
+        color: Theme.fg-muted;
+        font-size: Theme.fs-sm;
+        wrap: word-wrap;
+    }
+    if AutoEdit.plan-summary != "": Text {
+        text: AutoEdit.plan-summary;
+        color: Theme.fg;
+        font-size: Theme.fs-sm;
+        wrap: word-wrap;
+    }
+    Text {
+        text: AutoEdit.plan-total;
+        color: Theme.fg-muted;
+        font-size: Theme.fs-sm;
+        font-weight: Theme.weight-title;
+    }
+    for scene[index] in AutoEdit.scenes: SceneCard {
+        scene: scene;
+        index: index;
+        count: AutoEdit.scenes.length;
+        edited(field, text) => { AutoEdit.scene-edited(index, field, text); }
+    }
+    Button {
+        label: I18n.t("autoEdit.addScene");
+        glyph: Glyph.plus;
+        block: true;
+        enabled: !AutoEdit.running;
+        clicked => { AutoEdit.scene-added(); }
+    }
+    if !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.build");
+        glyph: Glyph.wand;
+        primary: true;
+        block: true;
+        large: true;
+        clicked => { AutoEdit.build(); }
+    }
+    if !AutoEdit.running: Button {
+        label: I18n.t("autoEdit.planAgain");
+        glyph: Glyph.reset;
+        block: true;
+        clicked => { AutoEdit.plan-again(); }
+    }
+    RunLog { }
 }

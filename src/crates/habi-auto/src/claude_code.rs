@@ -44,7 +44,8 @@ pub fn mcp_config(exe: &Path, project: &Path, folder: &Path, flux: Option<&Path>
 }
 
 /// Runs Claude Code on the task until it finishes or `cancel` is set, and
-/// returns its closing words.
+/// returns its closing words. With `editing` off - a plan - it has the
+/// Read tool alone, to look at the frames, and no MCP servers.
 #[allow(clippy::too_many_arguments)]
 pub fn run(
     claude: &Path,
@@ -55,21 +56,30 @@ pub fn run(
     model: Option<&str>,
     system: &str,
     task: &str,
+    editing: bool,
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(String),
 ) -> Result<String, String> {
-    let config = folder.join("mcp.json");
-    std::fs::write(&config, mcp_config(exe, project, folder, flux).to_string())
-        .map_err(|error| format!("could not write the tool settings: {error}"))?;
     let mut command = Command::new(claude);
     command
         .arg("-p")
         .arg(task)
         .args(["--output-format", "stream-json", "--verbose"])
-        .arg("--mcp-config")
-        .arg(&config)
-        .arg("--strict-mcp-config")
-        .args(["--allowedTools", "mcp__habi", "mcp__habi_assets", "Read"])
+        .arg("--strict-mcp-config");
+    if editing {
+        let config = folder.join("mcp.json");
+        std::fs::write(&config, mcp_config(exe, project, folder, flux).to_string())
+            .map_err(|error| format!("could not write the tool settings: {error}"))?;
+        command.arg("--mcp-config").arg(&config).args([
+            "--allowedTools",
+            "mcp__habi",
+            "mcp__habi_assets",
+            "Read",
+        ]);
+    } else {
+        command.args(["--allowedTools", "Read"]);
+    }
+    command
         .args(["--permission-mode", "dontAsk"])
         // The person's own settings, hooks and skills stay out of the run.
         .args(["--setting-sources", "project"])

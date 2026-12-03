@@ -181,6 +181,83 @@ pub fn run(
     }
 }
 
+/// One question with no tools, for a plan: the model reads the task and
+/// the pictures and answers once. Returns its words.
+pub fn ask(
+    api: &Api,
+    system: &str,
+    task: &str,
+    pictures: &[std::path::PathBuf],
+) -> Result<String, String> {
+    let images: Vec<(String, String)> = pictures
+        .iter()
+        .filter_map(|path| {
+            let bytes = std::fs::read(path).ok()?;
+            Some((
+                "image/jpeg".to_owned(),
+                base64::engine::general_purpose::STANDARD.encode(bytes),
+            ))
+        })
+        .collect();
+    match api {
+        Api::Anthropic { key, model } => {
+            let mut body = anthropic_body(model, &[], system);
+            body.as_object_mut().map(|body| body.remove("tools"));
+            let mut content: Vec<Value> = images
+                .iter()
+                .map(|(kind, data)| json!({ "type": "image", "source": { "type": "base64", "media_type": kind, "data": data } }))
+                .collect();
+            content.push(json!({ "type": "text", "text": task }));
+            body["messages"] = json!([{ "role": "user", "content": content }]);
+            let headers = [
+                ("x-api-key", key.as_str()),
+                ("anthropic-version", "2023-06-01"),
+                ("anthropic-beta", "server-side-fallback-2026-07-01"),
+            ];
+            let reply = post("https://api.anthropic.com/v1/messages", &headers, &body)?;
+            if reply["stop_reason"] == "refusal" {
+                return Err("the model declined to plan this edit".to_owned());
+            }
+            Ok(reply["content"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|block| block["type"] == "text")
+                .filter_map(|block| block["text"].as_str())
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        Api::OpenAi {
+            base_url,
+            key,
+            model,
+        } => {
+            let url = format!("{}/chat/completions", base_url.trim_end_matches('/'));
+            let mut content = vec![json!({ "type": "text", "text": task })];
+            content.extend(image_parts(&images));
+            let body = json!({
+                "model": model,
+                "messages": [
+                    { "role": "system", "content": system },
+                    { "role": "user", "content": content },
+                ],
+            });
+            let bearer = format!("Bearer {key}");
+            let headers: Vec<(&str, &str)> = if key.is_empty() {
+                Vec::new()
+            } else {
+                vec![("authorization", bearer.as_str())]
+            };
+            let reply = post(&url, &headers, &body)?;
+            reply
+                .pointer("/choices/0/message/content")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .ok_or_else(|| "the model's server gave no answer".to_owned())
+        }
+    }
+}
+
 /// POSTs `body` and reads JSON back, with the error's own words when the
 /// server gives a status.
 fn post(url: &str, headers: &[(&str, &str)], body: &Value) -> Result<Value, String> {

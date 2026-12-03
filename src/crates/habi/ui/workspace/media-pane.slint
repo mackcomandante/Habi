@@ -14,7 +14,7 @@ import { Wave } from "../primitives/wave.slint";
 import { ContextMenu, MenuItemData } from "../primitives/context-menu.slint";
 import { SourcePreview } from "source-preview.slint";
 import { Sounds, SoundList, VoiceList } from "audio-page.slint";
-import { AutoEdit, AutoEditPage, AutoEditStyles } from "auto-edit-page.slint";
+import { AutoEdit, AutoEditPage, AutoEditStyles, AutoEditScenes } from "auto-edit-page.slint";
 import { CaptionsForm, CaptionsSheetData } from "../dialogs/captions.slint";
 
 export { SourcePreview }
@@ -2312,8 +2312,15 @@ export component MediaPane inherits Rectangle {
                         CategoryRow {
                             height: 24px;
                             label: I18n.t("autoEdit.tab");
-                            current: AutoEdit.page < 0;
+                            current: AutoEdit.page == -1;
                             clicked => { AutoEdit.page-changed(-1); }
+                        }
+                        if AutoEdit.has-plan: CategoryRow {
+                            height: 24px;
+                            label: I18n.t("autoEdit.scenes");
+                            count: AutoEdit.scenes.length;
+                            current: AutoEdit.page == -2;
+                            clicked => { AutoEdit.page-changed(-2); }
                         }
                         CategoryHeading {
                             height: 26px;
@@ -2739,7 +2746,8 @@ export component MediaPane inherits Rectangle {
 
                 // Auto edit: footage and instructions in, a new edited
                 // project out. See auto-edit-page.slint.
-                if root.tab == 9 && AutoEdit.page < 0: AutoEditPage { }
+                if root.tab == 9 && AutoEdit.page == -1: AutoEditPage { }
+                if root.tab == 9 && AutoEdit.page == -2: AutoEditScenes { }
                 if root.tab == 9 && AutoEdit.page >= 0: AutoEditStyles { }
 
                 // The figures. Each card is one shape, placed at the
