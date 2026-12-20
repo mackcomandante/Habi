@@ -280,6 +280,9 @@ export component App inherits Window {
     callback start-open-recent(path: string);
     callback start-forget-recent(path: string);
     callback start-reveal-recent(path: string);
+    callback start-selecting(on: bool);
+    callback start-toggle-selected(path: string);
+    callback start-delete-selected();
     callback start-search-edited(query: string);
     callback start-sort-changed(sort: int);
     /// One of the launch screen's links, by name; see `start::link`.
@@ -762,7 +765,12 @@ export component App inherits Window {
                 phone: root.phone;
                 version: root.app-version;
                 can-drop: root.can-drop;
+                selecting: root.start.selecting;
+                selected-count: root.start.selected-count;
 
+                select(on) => { root.start-selecting(on); }
+                toggle-selected(path) => { root.start-toggle-selected(path); }
+                delete-selected => { root.start-delete-selected(); }
                 compose => { root.start-compose(); }
                 open => { root.start-open(); }
                 open-settings => { root.open-settings(); }

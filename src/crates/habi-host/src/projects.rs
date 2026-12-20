@@ -545,6 +545,45 @@ pub fn forget(config: &Path, path: &str) -> Result<(), String> {
     write_recents(config, &entries)
 }
 
+/// Deletes a project: its folder, with everything Habi keeps in it - the
+/// manifest, the cache, posters, proxies, Auto edit runs - goes to the
+/// system's bin, and it leaves the list. Media stored outside the folder is
+/// not touched. A folder that is already gone is only forgotten; one that
+/// holds no project is refused, so a stale entry can never bin some other
+/// folder that took its place.
+pub fn delete(config: &Path, path: &str) -> Result<(), String> {
+    let root = Path::new(path);
+    if root.exists() {
+        if !is_project(root) {
+            return Err(format!("{path} is not a Habi project folder, so it was left alone"));
+        }
+        to_bin(root).map_err(|error| format!("could not delete {path}: {error}"))?;
+    }
+    forget(config, path)
+}
+
+#[cfg(target_os = "macos")]
+fn to_bin(root: &Path) -> Result<(), String> {
+    use trash::macos::{DeleteMethod, TrashContextExtMacos};
+    // The file manager's own call, not Finder by AppleScript: no
+    // Automation prompt, and Put Back still works.
+    let mut bin = trash::TrashContext::default();
+    bin.set_delete_method(DeleteMethod::NsFileManager);
+    bin.delete(root).map_err(|error| error.to_string())
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "android", target_os = "ios")))]
+fn to_bin(root: &Path) -> Result<(), String> {
+    trash::delete(root).map_err(|error| error.to_string())
+}
+
+// shortcut: a phone has no bin to put it back from, so it goes for good;
+// the launch screen asks first either way.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn to_bin(root: &Path) -> Result<(), String> {
+    std::fs::remove_dir_all(root).map_err(|error| error.to_string())
+}
+
 fn read_recents(config: &Path) -> Vec<ProjectInfo> {
     // A missing or corrupt list is not an error worth showing anyone; it just
     // means there is no history yet.
@@ -668,6 +707,26 @@ mod tests {
         let read: Vec<ProjectInfo> = serde_json::from_str(&list).expect("reads");
         assert_eq!(read[0].canvas, [0, 177, 64, 255]);
         assert_eq!(read[1].canvas, [0, 0, 0, 0]);
+    }
+
+    /// Delete refuses a folder that is not a project, and only forgets one
+    /// that is already gone. (Binning a real one is not tested here: it
+    /// would fill the bin of whoever runs the tests.)
+    #[test]
+    fn delete_refuses_strangers_and_forgets_the_missing() {
+        let config = PathBuf::from(scratch("delete-config"));
+        let location = scratch("delete-projects");
+        let info = create(&location, "Gone", 64, 64, 30, 1, [0, 0, 0, 255]).expect("creates");
+        remember(&config, &info).expect("remembers");
+        let manifest = manifest_path(Path::new(&info.path));
+        std::fs::remove_file(&manifest).expect("unmakes the project");
+        assert!(delete(&config, &info.path).is_err(), "a folder with no project stays");
+        assert!(Path::new(&info.path).exists());
+        assert_eq!(read_recents(&config).len(), 1, "and stays listed");
+
+        std::fs::remove_dir_all(&info.path).expect("folder goes");
+        delete(&config, &info.path).expect("a missing folder is only forgotten");
+        assert!(read_recents(&config).is_empty());
     }
 
     #[test]

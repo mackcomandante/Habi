@@ -1657,6 +1657,7 @@ impl Studio {
                         ratio: project.width as f32 / project.height.max(1) as f32,
                         missing: !recent.present,
                         poster: self.posters.get(&project.path).cloned().unwrap_or_default(),
+                        selected: self.start.selected.contains(&project.path),
                     }
                 })
                 .collect(),

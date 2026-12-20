@@ -800,6 +800,15 @@ fn start(project: Option<std::path::PathBuf>, smoke: bool) -> Result<(), slint::
     app.on_start_reveal_recent(on_window!(|state, path: SharedString| {
         state.handle(Msg::Start(StartMsg::RevealRecent(path.to_string())));
     }));
+    app.on_start_selecting(on_window!(|state, on: bool| {
+        state.handle(Msg::Start(StartMsg::Selecting(on)));
+    }));
+    app.on_start_toggle_selected(on_window!(|state, path: SharedString| {
+        state.handle(Msg::Start(StartMsg::ToggleSelected(path.to_string())));
+    }));
+    app.on_start_delete_selected(on_window!(|state| {
+        state.handle(Msg::Start(StartMsg::DeleteSelected));
+    }));
     app.on_start_search_edited(on_window!(|state, query: SharedString| {
         state.handle(Msg::Start(StartMsg::SearchEdited(query.to_string())));
     }));

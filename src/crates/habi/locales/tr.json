@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Sahne",
   "autoEdit.sceneTo": "Bitiş (sn)",
   "autoEdit.scenes": "Sahneler",
-  "autoEdit.scenesHint": "Her kart, oynatılma sırasına göre bir sahnedir. Süreleri, yönlendirmeyi, stilleri veya üzerine geleni değiştirin, sahneleri yukarı ya da aşağı taşıyın, silin veya ekleyin, ardından planı oluşturun."
+  "autoEdit.scenesHint": "Her kart, oynatılma sırasına göre bir sahnedir. Süreleri, yönlendirmeyi, stilleri veya üzerine geleni değiştirin, sahneleri yukarı ya da aşağı taşıyın, silin veya ekleyin, ardından planı oluşturun.",
+  "start.select": "Seç",
+  "start.selectedCount": "{0} seçildi",
+  "start.deleteProjectTitle": "Bu proje silinsin mi?",
+  "start.deleteProjectsTitle": "{0} proje silinsin mi?",
+  "start.deleteProjectsMessage": "Her proje klasörü, Habi'nin içinde tuttuğu her şeyle birlikte Çöp Sepeti'ne gider: proje dosyası, önbellekler, posterler ve Otomatik kurgu çalışmaları. Klasör dışında saklanan medyaya dokunulmaz ve bir projeyi Çöp Sepeti'nden geri alabilirsiniz.",
+  "start.deletedProject": "Proje Çöp Sepeti'ne taşındı.",
+  "start.deletedProjects": "{0} proje Çöp Sepeti'ne taşındı.",
+  "start.deleteOpenProject": "{0} pencerede açık olduğu için silinmedi."
 }

@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Escena",
   "autoEdit.sceneTo": "Hasta (s)",
   "autoEdit.scenes": "Escenas",
-  "autoEdit.scenesHint": "Cada tarjeta es una escena, en el orden en que se reproduce. Cambia los tiempos, la dirección, los estilos o lo que va encima, mueve escenas arriba o abajo, quítalas o añádelas y luego crea el plan."
+  "autoEdit.scenesHint": "Cada tarjeta es una escena, en el orden en que se reproduce. Cambia los tiempos, la dirección, los estilos o lo que va encima, mueve escenas arriba o abajo, quítalas o añádelas y luego crea el plan.",
+  "start.select": "Seleccionar",
+  "start.selectedCount": "{0} seleccionados",
+  "start.deleteProjectTitle": "¿Eliminar este proyecto?",
+  "start.deleteProjectsTitle": "¿Eliminar {0} proyectos?",
+  "start.deleteProjectsMessage": "Cada carpeta de proyecto va a la Papelera con todo lo que Habi guarda en ella: el archivo del proyecto, cachés, pósteres y ejecuciones de Edición automática. Los medios guardados fuera de la carpeta no se tocan, y puedes recuperar un proyecto desde la Papelera.",
+  "start.deletedProject": "Proyecto movido a la Papelera.",
+  "start.deletedProjects": "{0} proyectos movidos a la Papelera.",
+  "start.deleteOpenProject": "{0} está abierto en la ventana, así que no se eliminó."
 }

@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "场景",
   "autoEdit.sceneTo": "结束（秒）",
   "autoEdit.scenes": "场景",
-  "autoEdit.scenesHint": "每张卡片是一个场景，按播放顺序排列。修改时间、导演说明、样式或叠加内容，上下移动场景，删除或添加场景，然后按方案生成。"
+  "autoEdit.scenesHint": "每张卡片是一个场景，按播放顺序排列。修改时间、导演说明、样式或叠加内容，上下移动场景，删除或添加场景，然后按方案生成。",
+  "start.select": "选择",
+  "start.selectedCount": "已选 {0} 个",
+  "start.deleteProjectTitle": "删除此项目？",
+  "start.deleteProjectsTitle": "删除 {0} 个项目？",
+  "start.deleteProjectsMessage": "每个项目文件夹会连同 Habi 存放在其中的所有内容（项目文件、缓存、封面和自动剪辑运行记录）一起移到废纸篓。文件夹外的媒体不受影响，你可以从废纸篓中恢复项目。",
+  "start.deletedProject": "项目已移到废纸篓。",
+  "start.deletedProjects": "已将 {0} 个项目移到废纸篓。",
+  "start.deleteOpenProject": "{0} 正在窗口中打开，因此未删除。"
 }

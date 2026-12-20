@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Səhnə",
   "autoEdit.sceneTo": "Son (san)",
   "autoEdit.scenes": "Səhnələr",
-  "autoEdit.scenesHint": "Hər kart oynanma sırası ilə bir səhnədir. Vaxtları, göstərişi, üslubları və ya üstündə gələnləri dəyişin, səhnələri yuxarı və ya aşağı aparın, silin və ya əlavə edin, sonra planı qurun."
+  "autoEdit.scenesHint": "Hər kart oynanma sırası ilə bir səhnədir. Vaxtları, göstərişi, üslubları və ya üstündə gələnləri dəyişin, səhnələri yuxarı və ya aşağı aparın, silin və ya əlavə edin, sonra planı qurun.",
+  "start.select": "Seç",
+  "start.selectedCount": "{0} seçildi",
+  "start.deleteProjectTitle": "Bu layihə silinsin?",
+  "start.deleteProjectsTitle": "{0} layihə silinsin?",
+  "start.deleteProjectsMessage": "Hər layihə qovluğu Habi-nin orada saxladığı hər şeylə birlikdə Zibil qutusuna gedir: layihə faylı, keşlər, posterlər və Avtomatik montaj işləri. Qovluqdan kənarda saxlanan mediaya toxunulmur və layihəni Zibil qutusundan geri qaytara bilərsiniz.",
+  "start.deletedProject": "Layihə Zibil qutusuna köçürüldü.",
+  "start.deletedProjects": "{0} layihə Zibil qutusuna köçürüldü.",
+  "start.deleteOpenProject": "{0} pəncərədə açıqdır, ona görə silinmədi."
 }

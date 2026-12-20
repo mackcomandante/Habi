@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Szene",
   "autoEdit.sceneTo": "Bis (s)",
   "autoEdit.scenes": "Szenen",
-  "autoEdit.scenesHint": "Jede Karte ist eine Szene, in der Reihenfolge, in der sie läuft. Ändere Zeiten, Regie, Stile oder was darüber liegt, verschiebe Szenen nach oben oder unten, entferne oder füge sie hinzu und setze dann den Plan um."
+  "autoEdit.scenesHint": "Jede Karte ist eine Szene, in der Reihenfolge, in der sie läuft. Ändere Zeiten, Regie, Stile oder was darüber liegt, verschiebe Szenen nach oben oder unten, entferne oder füge sie hinzu und setze dann den Plan um.",
+  "start.select": "Auswählen",
+  "start.selectedCount": "{0} ausgewählt",
+  "start.deleteProjectTitle": "Dieses Projekt löschen?",
+  "start.deleteProjectsTitle": "{0} Projekte löschen?",
+  "start.deleteProjectsMessage": "Jeder Projektordner wandert mit allem, was Habi darin ablegt, in den Papierkorb: Projektdatei, Caches, Vorschaubilder und Auto-Edit-Läufe. Medien außerhalb des Ordners bleiben unberührt, und du kannst ein Projekt aus dem Papierkorb zurücklegen.",
+  "start.deletedProject": "Projekt in den Papierkorb verschoben.",
+  "start.deletedProjects": "{0} Projekte in den Papierkorb verschoben.",
+  "start.deleteOpenProject": "{0} ist im Fenster geöffnet und wurde daher nicht gelöscht."
 }

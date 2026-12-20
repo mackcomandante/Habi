@@ -50,6 +50,14 @@ pub enum StartMsg {
     ForgetRecent(String),
     /// Show a project's folder in the file manager.
     RevealRecent(String),
+    /// Turn the grid's select mode on or off; off clears the selection.
+    Selecting(bool),
+    /// Tick or untick one project while selecting.
+    ToggleSelected(String),
+    /// Ask before deleting the ticked projects; see [`Confirm::DeleteProjects`].
+    ///
+    /// [`Confirm::DeleteProjects`]: crate::studio::Confirm::DeleteProjects
+    DeleteSelected,
     /// What the projects' search field holds now.
     SearchEdited(String),
     /// How the projects are ordered: [`SORT_RECENT`] or [`SORT_NAME`].
@@ -149,6 +157,10 @@ pub struct StartPane {
     /// sheet is about to make: imported into it once it opens, and let go
     /// if the sheet is put down instead.
     pub dropped: Vec<PathBuf>,
+    /// The grid is in select mode: a press ticks a card instead of opening it.
+    pub selecting: bool,
+    /// The ticked projects, by folder.
+    pub selected: std::collections::BTreeSet<String>,
 }
 
 impl Default for StartPane {
@@ -170,6 +182,8 @@ impl Default for StartPane {
             query: String::new(),
             sort: SORT_RECENT,
             dropped: Vec::new(),
+            selecting: false,
+            selected: Default::default(),
         }
     }
 }
@@ -333,6 +347,22 @@ impl StartPane {
             StartMsg::RevealRecent(path) => {
                 if let Err(error) = platform::reveal(&path) {
                     studio.notify(&error, true);
+                }
+            }
+            StartMsg::Selecting(on) => {
+                self.selecting = on;
+                self.selected.clear();
+            }
+            StartMsg::ToggleSelected(path) => {
+                if !self.selected.remove(&path) {
+                    self.selected.insert(path);
+                }
+            }
+            StartMsg::DeleteSelected => {
+                if !self.selected.is_empty() {
+                    studio.confirm = Some(crate::studio::Confirm::DeleteProjects {
+                        paths: self.selected.iter().cloned().collect(),
+                    });
                 }
             }
             StartMsg::SearchEdited(query) => self.query = query,
@@ -547,6 +577,8 @@ impl StartPane {
             dropped: self.dropped.len() as i32,
             query: self.query.as_str().into(),
             sort: self.sort,
+            selecting: self.selecting,
+            selected_count: self.selected.len() as i32,
         }
     }
 }

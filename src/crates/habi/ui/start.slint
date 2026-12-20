@@ -104,6 +104,8 @@ export struct RecentProjectData {
     /// produced one. Empty falls back to a quiet film mark rather than an
     /// error: the launch screen is not the place to complain about footage.
     poster: image,
+    /// Ticked in the grid's select mode.
+    selected: bool,
 }
 
 /// The form, as one struct — the same shape the other sheets use, and for
@@ -153,6 +155,9 @@ export struct StartData {
     /// recent first, 1 by name.
     query: string,
     sort: int,
+    /// The grid is in select mode, and how many cards are ticked.
+    selecting: bool,
+    selected-count: int,
 }
 
 // ── the small parts ──────────────────────────────────────────────────────
@@ -910,20 +915,32 @@ component PosterCard inherits Pressable {
     in property <bool> touchy;
     /// Show in folder: a desk's, which has a file manager to show it in.
     in property <bool> can-reveal;
+    /// Select mode: a press ticks the card instead of opening it.
+    in property <bool> selecting;
 
     callback opened();
     callback forgotten();
     callback revealed();
+    callback toggled();
 
     property <length> inset: 6px;
-    property <bool> actions: root.touchy || root.lit || root.ring || root.project.missing;
+    property <bool> actions: !root.selecting
+        && (root.touchy || root.lit || root.ring || root.project.missing);
 
     label: root.project.name;
-    clicked => { root.opened(); }
+    clicked => {
+        if (root.selecting) {
+            root.toggled();
+        } else {
+            root.opened();
+        }
+    }
     deleted => { root.forgotten(); }
-    background: root.lit ? Theme.launch-raised : Theme.launch-panel;
-    border-width: 1px;
-    border-color: root.lit ? Theme.line-strong : Theme.line;
+    background: root.project.selected ? Theme.launch-raised
+        : root.lit ? Theme.launch-raised : Theme.launch-panel;
+    border-width: root.project.selected ? 2px : 1px;
+    border-color: root.project.selected ? Theme.accent
+        : root.lit ? Theme.line-strong : Theme.line;
 
     animate background, border-color { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
 
@@ -1015,6 +1032,27 @@ component PosterCard inherits Pressable {
                 clicked => { root.forgotten(); }
             }
         }
+
+        // The tick, in select mode: filled with the accent when ticked.
+        if root.selecting: Rectangle {
+            x: 8px;
+            y: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: self.width / 2;
+            background: root.project.selected ? Theme.accent : Theme.scrim;
+            border-width: 2px;
+            border-color: root.project.selected ? Theme.accent : Theme.on-scrim;
+
+            if root.project.selected: Icon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                glyph: Glyph.check;
+                size: 14px;
+                weight: 2.6;
+                tint: Theme.on-accent;
+            }
+        }
     }
 
     VerticalLayout {
@@ -1055,10 +1093,12 @@ component ProjectsGrid inherits Rectangle {
     in property <bool> enabled: true;
     in property <bool> touchy;
     in property <bool> can-reveal;
+    in property <bool> selecting;
 
     callback opened(path: string);
     callback forgotten(path: string);
     callback revealed(path: string);
+    callback toggled(path: string);
 
     property <length> gap: 16px;
     property <length> min-card: 220px;
@@ -1080,9 +1120,11 @@ component ProjectsGrid inherits Rectangle {
         enabled: root.enabled;
         touchy: root.touchy;
         can-reveal: root.can-reveal;
+        selecting: root.selecting;
         opened => { root.opened(project.path); }
         forgotten => { root.forgotten(project.path); }
         revealed => { root.revealed(project.path); }
+        toggled => { root.toggled(project.path); }
     }
 }
 
@@ -1400,6 +1442,64 @@ component TextLink inherits Pressable {
 
 // The section headings: a title, and room at the end of its row for what
 // works on the section - the search and the sort.
+// A small pill on the section's heading row: Select, and in select mode
+// Delete (in the danger tone) and Cancel.
+component HeadButton inherits Rectangle {
+    in property <string> label;
+    in property <Glyph> glyph;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+
+    callback clicked();
+
+    property <bool> lit: touch.has-hover && root.enabled;
+    property <color> ink: root.danger ? Theme.danger : root.lit ? Theme.fg : Theme.fg-muted;
+
+    height: 30px;
+    width: row.preferred-width + 28px;
+    border-radius: self.height / 2;
+    background: root.danger && root.lit ? Theme.danger-wash
+        : root.lit ? Theme.launch-field : Theme.launch-raised;
+    border-width: 1px;
+    border-color: root.danger ? Theme.danger-edge : Theme.line;
+    opacity: root.enabled ? 1.0 : 0.4;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+
+    animate background { duration: 120ms; }
+
+    row := HorizontalLayout {
+        x: 14px;
+        width: self.preferred-width;
+        alignment: center;
+        spacing: 6px;
+
+        if root.glyph != Glyph.none: VerticalLayout {
+            alignment: center;
+            Icon {
+                glyph: root.glyph;
+                size: 13px;
+                tint: root.ink;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.ink;
+            font-size: Theme.fs-lg;
+            font-weight: Theme.weight-title;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 component SectionHead inherits HorizontalLayout {
     in property <string> text;
     /// A count beside the title, when there is one to give.
@@ -1622,6 +1722,8 @@ component WideHome inherits Rectangle {
     in property <bool> busy;
     in property <string> version;
     in property <bool> can-drop;
+    in property <bool> selecting;
+    in property <int> selected-count;
 
     callback compose();
     callback open();
@@ -1631,6 +1733,9 @@ component WideHome inherits Rectangle {
     callback search-edited(query: string);
     callback sort-changed(sort: int);
     callback link(name: string);
+    callback select(on: bool);
+    callback toggle-selected(path: string);
+    callback delete-selected();
 
     /// The margin the page keeps from the window's edges.
     property <length> pad: Math.max(24px, Math.min(64px, root.width / 18));
@@ -1749,14 +1854,42 @@ component WideHome inherits Rectangle {
 
                     // Past a page of them: by the time there are more
                     // than a screen holds, the eye is not a search.
-                    if root.searchable: SearchField {
+                    if root.selecting: VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: I18n.t1("start.selectedCount", root.selected-count);
+                            color: Theme.fg-muted;
+                            font-size: Theme.fs-lg;
+                        }
+                    }
+
+                    if root.selecting: HeadButton {
+                        label: I18n.t("common.delete");
+                        glyph: Glyph.trash;
+                        danger: true;
+                        enabled: root.selected-count > 0 && !root.busy;
+                        clicked => { root.delete-selected(); }
+                    }
+
+                    if root.selecting: HeadButton {
+                        label: I18n.t("common.cancel");
+                        clicked => { root.select(false); }
+                    }
+
+                    if !root.selecting && root.recents-total > 0: HeadButton {
+                        label: I18n.t("start.select");
+                        enabled: !root.busy;
+                        clicked => { root.select(true); }
+                    }
+
+                    if root.searchable && !root.selecting: SearchField {
                         width: Math.min(260px, root.main-w * 0.32);
                         text: root.query;
                         placeholder: I18n.t("start.searchProjects");
                         edited(text) => { root.search-edited(text); }
                     }
 
-                    if root.searchable: VerticalLayout {
+                    if root.searchable && !root.selecting: VerticalLayout {
                         alignment: center;
                         SegmentedControl {
                             width: 156px;
@@ -1784,9 +1917,11 @@ component WideHome inherits Rectangle {
                     recents: root.recents;
                     enabled: !root.busy;
                     can-reveal: true;
+                    selecting: root.selecting;
                     opened(path) => { root.open-recent(path); }
                     forgotten(path) => { root.forget-recent(path); }
                     revealed(path) => { root.reveal-recent(path); }
+                    toggled(path) => { root.toggle-selected(path); }
                 }
 
                 // ── learn, under the projects ────────────────────────
@@ -2084,6 +2219,8 @@ export component StartScreen inherits Rectangle {
     /// A file can be dragged in from the system here.
     in property <bool> can-drop;
     in property <bool> phone;
+    in property <bool> selecting;
+    in property <int> selected-count;
 
     /// Put up the sheet a new project is described on.
     callback compose();
@@ -2097,6 +2234,10 @@ export component StartScreen inherits Rectangle {
     callback sort-changed(sort: int);
     /// One of the page's links, by name; see `start::link` in Rust.
     callback link(name: string);
+    /// Select mode on or off, a card ticked, and Delete on the ticked ones.
+    callback select(on: bool);
+    callback toggle-selected(path: string);
+    callback delete-selected();
 
     property <bool> narrow: root.phone || root.width < 680px;
 
@@ -2113,6 +2254,11 @@ export component StartScreen inherits Rectangle {
         busy: root.busy;
         version: root.version;
         can-drop: root.can-drop;
+        selecting: root.selecting;
+        selected-count: root.selected-count;
+        select(on) => { root.select(on); }
+        toggle-selected(path) => { root.toggle-selected(path); }
+        delete-selected => { root.delete-selected(); }
         compose => { root.compose(); }
         open => { root.open(); }
         open-recent(path) => { root.open-recent(path); }

@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "シーン",
   "autoEdit.sceneTo": "終了 (秒)",
   "autoEdit.scenes": "シーン",
-  "autoEdit.scenesHint": "各カードは再生順に並んだ 1 つのシーンです。時間、演出、スタイル、重ねるものを変更したり、シーンを上下に移動、削除、追加したりしてから、プランを作成してください。"
+  "autoEdit.scenesHint": "各カードは再生順に並んだ 1 つのシーンです。時間、演出、スタイル、重ねるものを変更したり、シーンを上下に移動、削除、追加したりしてから、プランを作成してください。",
+  "start.select": "選択",
+  "start.selectedCount": "{0}件を選択中",
+  "start.deleteProjectTitle": "このプロジェクトを削除しますか？",
+  "start.deleteProjectsTitle": "{0}件のプロジェクトを削除しますか？",
+  "start.deleteProjectsMessage": "各プロジェクトフォルダは、Habiが保存しているすべて（プロジェクトファイル、キャッシュ、ポスター、自動編集の実行データ）とともにゴミ箱に移動します。フォルダ外に保存されたメディアには触れません。プロジェクトはゴミ箱から戻せます。",
+  "start.deletedProject": "プロジェクトをゴミ箱に移動しました。",
+  "start.deletedProjects": "{0}件のプロジェクトをゴミ箱に移動しました。",
+  "start.deleteOpenProject": "{0} はウィンドウで開いているため、削除しませんでした。"
 }

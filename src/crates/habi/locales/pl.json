@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Scena",
   "autoEdit.sceneTo": "Do (s)",
   "autoEdit.scenes": "Sceny",
-  "autoEdit.scenesHint": "Każda karta to jedna scena, w kolejności odtwarzania. Zmień czasy, reżyserię, style lub to, co jest na wierzchu, przesuwaj sceny w górę lub w dół, usuwaj je lub dodawaj, a potem zmontuj plan."
+  "autoEdit.scenesHint": "Każda karta to jedna scena, w kolejności odtwarzania. Zmień czasy, reżyserię, style lub to, co jest na wierzchu, przesuwaj sceny w górę lub w dół, usuwaj je lub dodawaj, a potem zmontuj plan.",
+  "start.select": "Zaznacz",
+  "start.selectedCount": "Zaznaczono: {0}",
+  "start.deleteProjectTitle": "Usunąć ten projekt?",
+  "start.deleteProjectsTitle": "Usunąć projekty ({0})?",
+  "start.deleteProjectsMessage": "Każdy folder projektu trafia do Kosza ze wszystkim, co Habi w nim przechowuje: plikiem projektu, pamięcią podręczną, miniaturami i przebiegami Auto montażu. Multimedia zapisane poza folderem pozostają nietknięte, a projekt można przywrócić z Kosza.",
+  "start.deletedProject": "Projekt przeniesiono do Kosza.",
+  "start.deletedProjects": "Przeniesiono projekty do Kosza: {0}.",
+  "start.deleteOpenProject": "{0} jest otwarty w oknie, więc nie został usunięty."
 }

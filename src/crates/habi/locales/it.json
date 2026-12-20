@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Scena",
   "autoEdit.sceneTo": "A (s)",
   "autoEdit.scenes": "Scene",
-  "autoEdit.scenesHint": "Ogni scheda è una scena, nell'ordine in cui viene riprodotta. Cambia i tempi, la regia, gli stili o cosa va sopra, sposta le scene su o giù, rimuovile o aggiungile, poi crea il piano."
+  "autoEdit.scenesHint": "Ogni scheda è una scena, nell'ordine in cui viene riprodotta. Cambia i tempi, la regia, gli stili o cosa va sopra, sposta le scene su o giù, rimuovile o aggiungile, poi crea il piano.",
+  "start.select": "Seleziona",
+  "start.selectedCount": "{0} selezionati",
+  "start.deleteProjectTitle": "Eliminare questo progetto?",
+  "start.deleteProjectsTitle": "Eliminare {0} progetti?",
+  "start.deleteProjectsMessage": "Ogni cartella di progetto va nel Cestino con tutto ciò che Habi vi conserva: il file del progetto, le cache, le copertine e le esecuzioni di Montaggio automatico. I media salvati fuori dalla cartella non vengono toccati e puoi ripristinare un progetto dal Cestino.",
+  "start.deletedProject": "Progetto spostato nel Cestino.",
+  "start.deletedProjects": "{0} progetti spostati nel Cestino.",
+  "start.deleteOpenProject": "{0} è aperto nella finestra, quindi non è stato eliminato."
 }

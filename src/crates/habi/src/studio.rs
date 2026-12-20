@@ -2405,6 +2405,9 @@ pub enum Confirm {
     /// Restarting for a setting that is read only at launch: the project
     /// is saved, and opens again in the new window.
     Restart,
+    /// Deleting projects from the launch screen: each folder, and all
+    /// Habi keeps in it, goes to the bin.
+    DeleteProjects { paths: Vec<String> },
 }
 
 /// One clip on the clipboard: the clip as it was when copied, the row of

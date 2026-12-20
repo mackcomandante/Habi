@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Cena",
   "autoEdit.sceneTo": "Até (s)",
   "autoEdit.scenes": "Cenas",
-  "autoEdit.scenesHint": "Cada cartão é uma cena, na ordem em que é exibida. Mude os tempos, a direção, os estilos ou o que vai por cima, mova cenas para cima ou para baixo, remova ou adicione, depois crie o plano."
+  "autoEdit.scenesHint": "Cada cartão é uma cena, na ordem em que é exibida. Mude os tempos, a direção, os estilos ou o que vai por cima, mova cenas para cima ou para baixo, remova ou adicione, depois crie o plano.",
+  "start.select": "Selecionar",
+  "start.selectedCount": "{0} selecionados",
+  "start.deleteProjectTitle": "Excluir este projeto?",
+  "start.deleteProjectsTitle": "Excluir {0} projetos?",
+  "start.deleteProjectsMessage": "Cada pasta de projeto vai para a Lixeira com tudo o que o Habi guarda nela: o arquivo do projeto, caches, pôsteres e execuções da Edição automática. Mídias guardadas fora da pasta não são afetadas, e você pode restaurar um projeto pela Lixeira.",
+  "start.deletedProject": "Projeto movido para a Lixeira.",
+  "start.deletedProjects": "{0} projetos movidos para a Lixeira.",
+  "start.deleteOpenProject": "{0} está aberto na janela, por isso não foi excluído."
 }

@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Scène",
   "autoEdit.sceneTo": "À (s)",
   "autoEdit.scenes": "Scènes",
-  "autoEdit.scenesHint": "Chaque carte est une scène, dans l'ordre de lecture. Modifiez les temps, la réalisation, les styles ou ce qui passe par-dessus, déplacez les scènes vers le haut ou le bas, supprimez-en ou ajoutez-en, puis lancez le plan."
+  "autoEdit.scenesHint": "Chaque carte est une scène, dans l'ordre de lecture. Modifiez les temps, la réalisation, les styles ou ce qui passe par-dessus, déplacez les scènes vers le haut ou le bas, supprimez-en ou ajoutez-en, puis lancez le plan.",
+  "start.select": "Sélectionner",
+  "start.selectedCount": "{0} sélectionné(s)",
+  "start.deleteProjectTitle": "Supprimer ce projet ?",
+  "start.deleteProjectsTitle": "Supprimer {0} projets ?",
+  "start.deleteProjectsMessage": "Chaque dossier de projet part à la Corbeille avec tout ce que Habi y conserve : le fichier du projet, les caches, les affiches et les passages du Montage auto. Les médias stockés hors du dossier ne sont pas touchés, et vous pouvez remettre un projet depuis la Corbeille.",
+  "start.deletedProject": "Projet placé dans la Corbeille.",
+  "start.deletedProjects": "{0} projets placés dans la Corbeille.",
+  "start.deleteOpenProject": "{0} est ouvert dans la fenêtre, il n'a donc pas été supprimé."
 }

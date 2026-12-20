@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Cảnh",
   "autoEdit.sceneTo": "Đến (giây)",
   "autoEdit.scenes": "Các cảnh",
-  "autoEdit.scenesHint": "Mỗi thẻ là một cảnh, theo thứ tự phát. Thay đổi thời gian, chỉ đạo, kiểu hoặc thứ phủ lên trên, di chuyển cảnh lên hoặc xuống, xóa hoặc thêm cảnh, rồi dựng theo kế hoạch."
+  "autoEdit.scenesHint": "Mỗi thẻ là một cảnh, theo thứ tự phát. Thay đổi thời gian, chỉ đạo, kiểu hoặc thứ phủ lên trên, di chuyển cảnh lên hoặc xuống, xóa hoặc thêm cảnh, rồi dựng theo kế hoạch.",
+  "start.select": "Chọn",
+  "start.selectedCount": "Đã chọn {0}",
+  "start.deleteProjectTitle": "Xóa dự án này?",
+  "start.deleteProjectsTitle": "Xóa {0} dự án?",
+  "start.deleteProjectsMessage": "Mỗi thư mục dự án sẽ vào Thùng rác cùng mọi thứ Habi lưu trong đó: tệp dự án, bộ nhớ đệm, ảnh bìa và các lần chạy Dựng tự động. Tệp media lưu ngoài thư mục không bị ảnh hưởng, và bạn có thể khôi phục dự án từ Thùng rác.",
+  "start.deletedProject": "Đã chuyển dự án vào Thùng rác.",
+  "start.deletedProjects": "Đã chuyển {0} dự án vào Thùng rác.",
+  "start.deleteOpenProject": "{0} đang mở trong cửa sổ nên không bị xóa."
 }

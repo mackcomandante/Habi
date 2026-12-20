@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "장면",
   "autoEdit.sceneTo": "끝 (초)",
   "autoEdit.scenes": "장면",
-  "autoEdit.scenesHint": "각 카드는 재생 순서대로 놓인 장면 하나입니다. 시간, 연출, 스타일, 위에 올릴 것을 바꾸고, 장면을 위아래로 옮기거나 삭제하거나 추가한 다음 계획을 만드세요."
+  "autoEdit.scenesHint": "각 카드는 재생 순서대로 놓인 장면 하나입니다. 시간, 연출, 스타일, 위에 올릴 것을 바꾸고, 장면을 위아래로 옮기거나 삭제하거나 추가한 다음 계획을 만드세요.",
+  "start.select": "선택",
+  "start.selectedCount": "{0}개 선택됨",
+  "start.deleteProjectTitle": "이 프로젝트를 삭제할까요?",
+  "start.deleteProjectsTitle": "프로젝트 {0}개를 삭제할까요?",
+  "start.deleteProjectsMessage": "각 프로젝트 폴더는 Habi가 그 안에 보관한 모든 것(프로젝트 파일, 캐시, 포스터, 자동 편집 실행 기록)과 함께 휴지통으로 이동합니다. 폴더 밖에 저장된 미디어는 건드리지 않으며, 휴지통에서 프로젝트를 되돌릴 수 있습니다.",
+  "start.deletedProject": "프로젝트를 휴지통으로 옮겼습니다.",
+  "start.deletedProjects": "프로젝트 {0}개를 휴지통으로 옮겼습니다.",
+  "start.deleteOpenProject": "{0}이(가) 창에서 열려 있어 삭제하지 않았습니다."
 }

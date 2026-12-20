@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Scène",
   "autoEdit.sceneTo": "Tot (s)",
   "autoEdit.scenes": "Scènes",
-  "autoEdit.scenesHint": "Elke kaart is één scène, in de volgorde waarin hij speelt. Pas de tijden, regie, stijlen of wat eroverheen komt aan, verplaats scènes omhoog of omlaag, verwijder of voeg ze toe en monteer dan het plan."
+  "autoEdit.scenesHint": "Elke kaart is één scène, in de volgorde waarin hij speelt. Pas de tijden, regie, stijlen of wat eroverheen komt aan, verplaats scènes omhoog of omlaag, verwijder of voeg ze toe en monteer dan het plan.",
+  "start.select": "Selecteren",
+  "start.selectedCount": "{0} geselecteerd",
+  "start.deleteProjectTitle": "Dit project verwijderen?",
+  "start.deleteProjectsTitle": "{0} projecten verwijderen?",
+  "start.deleteProjectsMessage": "Elke projectmap gaat naar de Prullenmand met alles wat Habi erin bewaart: het projectbestand, caches, posters en Auto-edit-runs. Media buiten de map blijven onaangeroerd, en je kunt een project terugzetten vanuit de Prullenmand.",
+  "start.deletedProject": "Project naar de Prullenmand verplaatst.",
+  "start.deletedProjects": "{0} projecten naar de Prullenmand verplaatst.",
+  "start.deleteOpenProject": "{0} is geopend in het venster en is daarom niet verwijderd."
 }

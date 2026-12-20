@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Adegan",
   "autoEdit.sceneTo": "Sampai (dtk)",
   "autoEdit.scenes": "Adegan",
-  "autoEdit.scenesHint": "Setiap kartu adalah satu adegan, sesuai urutan putarnya. Ubah waktu, arahan, gaya, atau apa yang tampil di atasnya, pindahkan adegan ke atas atau ke bawah, hapus atau tambahkan, lalu buat rencananya."
+  "autoEdit.scenesHint": "Setiap kartu adalah satu adegan, sesuai urutan putarnya. Ubah waktu, arahan, gaya, atau apa yang tampil di atasnya, pindahkan adegan ke atas atau ke bawah, hapus atau tambahkan, lalu buat rencananya.",
+  "start.select": "Pilih",
+  "start.selectedCount": "{0} dipilih",
+  "start.deleteProjectTitle": "Hapus proyek ini?",
+  "start.deleteProjectsTitle": "Hapus {0} proyek?",
+  "start.deleteProjectsMessage": "Setiap folder proyek masuk ke Tempat Sampah beserta semua yang disimpan Habi di dalamnya: file proyek, cache, poster, dan proses Edit otomatis. Media yang disimpan di luar folder tidak disentuh, dan Anda bisa memulihkan proyek dari Tempat Sampah.",
+  "start.deletedProject": "Proyek dipindahkan ke Tempat Sampah.",
+  "start.deletedProjects": "{0} proyek dipindahkan ke Tempat Sampah.",
+  "start.deleteOpenProject": "{0} sedang terbuka di jendela, jadi tidak dihapus."
 }

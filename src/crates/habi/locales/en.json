@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "Scene",
   "autoEdit.sceneTo": "To (s)",
   "autoEdit.scenes": "Scenes",
-  "autoEdit.scenesHint": "Each card is one scene, in the order it plays. Change the times, direction, styles or what goes over it, move scenes up or down, remove or add them, then build the plan."
+  "autoEdit.scenesHint": "Each card is one scene, in the order it plays. Change the times, direction, styles or what goes over it, move scenes up or down, remove or add them, then build the plan.",
+  "start.select": "Select",
+  "start.selectedCount": "{0} selected",
+  "start.deleteProjectTitle": "Delete this project?",
+  "start.deleteProjectsTitle": "Delete {0} projects?",
+  "start.deleteProjectsMessage": "Each project folder goes to the Trash with everything Habi keeps in it: the project file, caches, posters and Auto edit runs. Media stored outside the folder is not touched, and you can put a project back from the Trash.",
+  "start.deletedProject": "Project moved to the Trash.",
+  "start.deletedProjects": "{0} projects moved to the Trash.",
+  "start.deleteOpenProject": "{0} is open in the window, so it was not deleted."
 }

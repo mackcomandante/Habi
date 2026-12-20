@@ -88,12 +88,50 @@ impl Studio {
                     .map(|session| std::path::PathBuf::from(session.path()));
                 crate::panes::settings::restart(project);
             }
+            Some(Confirm::DeleteProjects { paths }) => self.delete_projects(&paths),
             Some(Confirm::QuitWithoutSaving { .. }) => {
                 log::warn!("close: quitting without saving, as asked");
                 self.release_project();
                 slint::quit_event_loop().ok();
             }
             None => {}
+        }
+    }
+
+    /// Deletes the projects at `paths` (see [`habi_host::projects::delete`])
+    /// and leaves select mode. The project open in the window, if any, is
+    /// skipped: its folder is in use.
+    fn delete_projects(&mut self, paths: &[String]) {
+        let open = self.session.as_ref().map(|session| session.path().to_owned());
+        let config = self.host.dirs.config.clone();
+        let mut deleted = 0;
+        let mut errors = Vec::new();
+        for path in paths {
+            if open.as_deref() == Some(path.as_str()) {
+                errors.push(tf("start.deleteOpenProject", &[path]));
+                continue;
+            }
+            match habi_host::projects::delete(&config, path) {
+                Ok(()) => {
+                    deleted += 1;
+                    self.posters.remove(path);
+                    self.lengths.remove(path);
+                }
+                Err(error) => errors.push(error),
+            }
+        }
+        self.start.selecting = false;
+        self.start.selected.clear();
+        self.recents = habi_host::projects::recents(&config);
+        if errors.is_empty() {
+            let done = if deleted == 1 {
+                t("start.deletedProject")
+            } else {
+                tf("start.deletedProjects", &[&deleted])
+            };
+            self.notify(&done, false);
+        } else {
+            self.notify(&errors.join("\n"), true);
         }
     }
 
@@ -135,6 +173,18 @@ impl Studio {
                 title: t("close.unsavedTitle").into(),
                 message: tf("close.unsavedMessage", &[error]).into(),
                 action: t("close.quitWithoutSaving").into(),
+                ..Default::default()
+            },
+            Confirm::DeleteProjects { paths } => crate::ui::ConfirmData {
+                open: true,
+                title: if paths.len() == 1 {
+                    t("start.deleteProjectTitle")
+                } else {
+                    tf("start.deleteProjectsTitle", &[&paths.len()])
+                }
+                .into(),
+                message: t("start.deleteProjectsMessage").into(),
+                action: t("common.delete").into(),
                 ..Default::default()
             },
             Confirm::Restart => crate::ui::ConfirmData {

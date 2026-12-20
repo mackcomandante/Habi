@@ -1056,5 +1056,13 @@
   "autoEdit.sceneTitle": "場景",
   "autoEdit.sceneTo": "結束（秒）",
   "autoEdit.scenes": "場景",
-  "autoEdit.scenesHint": "每張卡片是一個場景，按播放順序排列。修改時間、導演說明、樣式或疊加內容，上下移動場景，刪除或新增場景，然後依方案產生。"
+  "autoEdit.scenesHint": "每張卡片是一個場景，按播放順序排列。修改時間、導演說明、樣式或疊加內容，上下移動場景，刪除或新增場景，然後依方案產生。",
+  "start.select": "選取",
+  "start.selectedCount": "已選取 {0} 個",
+  "start.deleteProjectTitle": "刪除此專案？",
+  "start.deleteProjectsTitle": "刪除 {0} 個專案？",
+  "start.deleteProjectsMessage": "每個專案資料夾會連同 Habi 存放在其中的所有內容（專案檔、快取、封面與自動剪輯執行紀錄）一起移到垃圾桶。資料夾外的媒體不受影響，你可以從垃圾桶還原專案。",
+  "start.deletedProject": "專案已移到垃圾桶。",
+  "start.deletedProjects": "已將 {0} 個專案移到垃圾桶。",
+  "start.deleteOpenProject": "{0} 正在視窗中開啟，因此未刪除。"
 }
